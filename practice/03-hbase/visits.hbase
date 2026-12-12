@@ -1,0 +1,10 @@
+create 'visit_lab', {NAME => 'm', VERSIONS => 3}
+put 'visit_lab', 'alice#20261201', 'm:views', '2', 1000
+put 'visit_lab', 'alice#20261201', 'm:views', '3', 2000
+put 'visit_lab', 'alice#20261201', 'm:bytes', '450', 2000
+put 'visit_lab', 'alice#20261202', 'm:views', '1', 3000
+put 'visit_lab', 'bob#20261201', 'm:views', '5', 4000
+get 'visit_lab', 'alice#20261201', {COLUMN => 'm:views', VERSIONS => 3}
+scan 'visit_lab', {STARTROW => 'alice#20261201', STOPROW => 'alice#20261203', COLUMNS => ['m:views']}
+scan 'visit_lab', {ROWPREFIXFILTER => 'bob#'}
+exit
