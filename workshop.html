@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xi/DinIYhaIUMRtB3DCZqRyIjuTSBpYHROjys1pcBmw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'">
+<title>分布式存储与批量计算 · 实战复习</title>
+<style>:root{
+ --bg:#f7f7f2;--paper:#fff;--ink:#1c302f;--sub:#536965;--line:#dae2dd;--tick:#137260;
+ --brand:#075b4c;--light:#e1f1e9;--muted:#edf1ee;--warm:#fff1d8;--ochre:#854010;
+ --nav:69px;--side:298px;--code:#102c30;--tt:"Cascadia Mono","SFMono-Regular",Consolas,"Microsoft YaHei",monospace;
+ color-scheme:light
+}
+:root.night{--bg:#10201f;--paper:#162b29;--ink:#edf2eb;--sub:#acc0b8;--line:#355049;--brand:#8be1c1;--tick:#7bd8ba;--light:#22443d;--muted:#203a35;--warm:#503b24;--ochre:#ffd494;--code:#0b1b20;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--nav) + 18px)}
+body{margin:0;font:16px/1.76 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+[hidden],.only-sm,.sprites{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0;background:transparent;border:0}
+button,summary,select{cursor:pointer}
+button{padding:0}
+button:disabled{opacity:.52;cursor:default}
+a{color:var(--brand);text-decoration-thickness:1px;text-underline-offset:4px}
+a,button,select,input,summary,textarea,[tabindex]{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #da882d;outline-offset:3px}
+#content:focus{outline:none}
+a:hover{color:var(--tick)}
+a svg,button svg{flex:none}
+.icon{display:inline-block;width:1.18em;height:1.18em;vertical-align:-.23em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.iconbtn{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;flex-shrink:0}
+.iconbtn:hover{background:var(--muted)}
+.skip{position:fixed;top:-120px;left:8px;z-index:40;padding:12px;background:var(--paper)}
+.skip:focus{top:10px}
+.mast{position:sticky;z-index:8;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.mast-body,.frame{display:flex;max-width:1550px;margin:auto}
+.mast-body{padding:0 34px;gap:23px;align-items:center;height:calc(var(--nav) - 1px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:max-content;text-decoration:none;letter-spacing:-.03em;font-size:20px;font-weight:740;color:var(--ink)}
+.brand>span{display:grid;place-items:center;height:35px;width:35px;background:#0c5b50;color:#eefdf2;border-radius:10px}
+#global{margin-left:auto;display:flex;gap:8px;font-weight:600;font-size:14px}
+#global a{display:flex;align-items:center;gap:8px;color:var(--sub);text-decoration:none;padding:7px 13px;border-radius:9px}
+#global a:hover,#global a.active{color:var(--brand);background:var(--light)}
+.frame{align-items:flex-start;display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:0 34px}
+#sidebar{height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));position:sticky;top:var(--nav);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding-right:21px}
+.finder{padding:26px 0 0}
+.sidehead,.summary,.statline,.flex,.codehead,.page-top,.paging,.btns,.byline,.toolbar,.c-links,.tabbar,.headrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sidehead,.summary,.statline,.headrow,.paging,.page-top,.codehead{justify-content:space-between}
+.sidehead{margin-bottom:13px}
+.sidehead b{font-size:15px}
+.search{display:flex;align-items:center;gap:8px;color:var(--sub);height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+.search input{font-size:14px;flex:1;outline:none;color:var(--ink)}
+.search:focus-within{border-color:var(--tick);box-shadow:0 0 0 3px var(--light)}
+kbd{color:var(--sub);border:1px solid var(--line);border-radius:5px;font:13px var(--tt);padding:2px 5px}
+.selects{display:flex;gap:7px;margin-top:9px}
+select{border:1px solid var(--line);border-radius:8px;font-size:13px;padding:8px 7px;background:var(--paper);text-overflow:ellipsis}
+#which{flex:1 1 0%;width:100%}
+#loc{flex:0 0 93px}
+.seg{display:flex;gap:3px;padding:4px;background:var(--muted);border-radius:10px;margin-top:14px}
+.seg button{font-size:13px;font-weight:550;border-radius:7px;padding:5px 3px;line-height:1.6;flex:1;color:var(--sub)}
+.seg button.active{background:var(--paper);color:var(--brand);box-shadow:0 1px 3px #12342518}
+.summary{font-size:12px;margin:11px 0;color:var(--sub)}
+.summary button{color:var(--brand)}
+#results{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-height:0;flex:1;overscroll-behavior:contain;padding:0 6px 28px 1px;margin-right:-6px}
+#results a{display:flex;align-items:flex-start;gap:8px;text-decoration:none;font-size:13px;line-height:1.6;border-radius:7px;padding:8px 7px;margin:1px 0;color:var(--sub);overflow-wrap:anywhere}
+#results a:hover,.filelist a:hover{background:var(--muted);color:var(--brand)}
+#results .active,.filelist a.active{background:var(--light);color:var(--brand);font-weight:600}
+#results a.title{padding:12px 7px 7px;letter-spacing:.01em;line-height:1.55;margin-top:9px;border-top:1px solid var(--line);border-radius:0;font-weight:bold;color:var(--ink);font-size:14px}
+#results a.title:first-child{border-top:none;margin-top:0}
+#results a.title.active{color:var(--brand);border-radius:7px}
+#results .num{font:12px/1.75 var(--tt);min-width:18px;font-variant-numeric:tabular-nums}
+#results .title .num{color:var(--brand);font-weight:bold}
+#results .lab{min-width:0;flex:1}
+#results .lab small{color:var(--sub);display:block;margin-top:3px;font-size:12px;font-weight:400;line-height:1.5}
+#results a .mark{flex:none;font-size:13px;color:var(--brand);margin-top:1px}
+.mark.repeat{color:var(--ochre)!important}
+#resume{display:block;padding:17px 0;border-top:1px solid var(--line);font-size:13px;color:var(--sub);text-decoration:none}
+#resume b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{background:var(--line);height:6px;margin-top:8px;border-radius:30px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--tick);border-radius:30px}
+#content{width:100%;min-width:0;padding:clamp(25px,3.1vw,48px) 0 60px clamp(26px,3.7vw,58px);max-width:1120px;margin:auto;overflow-wrap:anywhere}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(26px,2.4vw,36px);font-weight:720;line-height:1.36;letter-spacing:-.02em}
+h2{font-size:clamp(20px,1.75vw,25px);line-height:1.52;font-weight:690}
+h3{font-size:18px;line-height:1.54;font-weight:650}
+p+p{margin-top:12px}
+.small,.meta,small{color:var(--sub);font-size:13px}
+.mono{font-family:var(--tt);font-variant-numeric:tabular-nums}
+.pill,.level,.badge{display:inline-flex;align-items:center;gap:4px;line-height:1.58;font-size:12px;font-weight:620;padding:3px 9px;border-radius:5px;color:var(--brand);background:var(--light)}
+.level.part,.flag,.badge{background:var(--warm);color:var(--ochre)}
+.eyebrow{display:flex;align-items:center;gap:9px;color:var(--brand);font-size:13px;font-weight:650;letter-spacing:.09em;margin:0 0 10px}
+.kicker{font:600 12px/1.7 var(--tt);letter-spacing:.11em;text-transform:uppercase}
+.muted{color:var(--sub)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,34%);gap:25px;overflow:hidden;border-radius:20px;color:#fffcf3;background:#113e39;padding:clamp(24px,3.2vw,44px);align-items:center}
+.hero .eyebrow{color:#a3ead1;margin-bottom:17px}
+.hero h1{font-size:clamp(27px,2.5vw,39px);letter-spacing:-.02em;line-height:1.36}
+.hero p{color:#d0e5dd;line-height:1.8;margin-top:15px;font-size:15px;max-width:36em}
+.hero .btns{margin-top:25px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;text-decoration:none;line-height:1.56;background:var(--paper);color:var(--ink)}
+.btn:hover{border-color:var(--tick);color:var(--brand)}
+.btn.primary{color:var(--paper);background:var(--brand);border-color:var(--brand)}
+.btn.primary:hover{background:var(--tick)}
+.btn.slim{padding:6px 11px;font-size:13px}
+.btn.outline{border-color:#8ab6a7;color:#eef8f3;background:transparent}
+.hero .btn.primary{background:#bcf0c9;color:#144538;border-color:#bcf0c9}
+.hero .btn:hover{transform:translateY(-1px);border-color:white}
+.trace{background:#0b302e;border:1px solid #446860;border-radius:14px;padding:16px 18px;box-shadow:0 10px 15px #09262435}
+.trace-head,.trace-line{display:flex;gap:7px;align-items:center}
+.trace-head{color:#c5ded7;font:12px/1.4 var(--tt);padding-bottom:13px;border-bottom:1px solid #31534b}
+.trace-head i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd586}
+.trace-head i+i{background:#9cdbc2}
+.trace-head span{margin-left:auto}
+.trace-line{justify-content:space-between;font-size:13px;font-weight:550;color:#f3f6f2;padding:11px 0;border-bottom:1px solid #264e45}
+.trace-line b{font:600 12px/1.6 var(--tt);color:#a1e9cb}
+.trace-line.fail b{color:#ffc480}
+.trace-line:last-of-type{border-bottom:0}
+.trace button{margin-top:3px;font-size:12px;color:#b5ead9;text-decoration:underline;text-underline-offset:4px}
+.trace-foot{font-size:12px;line-height:1.62;color:#e3f6ee;margin-top:10px}
+.lead{font-size:16px;line-height:1.8;color:var(--sub);margin:12px 0 19px}
+.headrow{margin:31px 0 14px}
+.headrow h2{font-size:21px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.statbox{border-radius:12px;padding:20px;background:var(--paper);border:1px solid var(--line)}
+.statbox strong{display:block;font:650 32px/1.2 var(--tt);color:var(--brand);margin-bottom:4px}
+.tracks,.scrolltabs{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 17px}
+.tracks button,.chip{font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:18px;padding:6px 13px;text-decoration:none;line-height:1.62}
+.tracks button.active,.chip:hover{background:var(--light);border-color:var(--brand);color:var(--brand)}
+.tracks button:hover{border-color:var(--brand)}
+.tracks button.active{font-weight:600}
+.track-copy{font-size:15px;padding:0 2px 15px}
+.track-copy .small{display:block;margin-top:5px}
+.tilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.tile{display:flex;flex-direction:column;gap:10px;border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:20px 22px 17px;color:var(--ink);text-decoration:none}
+.tile:hover,.cardrow:hover{border-color:var(--tick);box-shadow:0 4px 14px #20362908}
+.tile .kicker{color:var(--brand)}
+.tile h3{font-size:18px}
+.tile p{font-size:14px;color:var(--sub);line-height:1.7}
+.tile .meta{padding-top:3px;margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.tile .meta .icon{color:var(--brand)}
+.section,.block,.cardrow,.answer,.empty{border-radius:15px;border:1px solid var(--line);background:var(--paper);padding:clamp(17px,2.3vw,31px)}
+.section+.section,.block+.block{margin-top:17px}
+.cardrow{display:block;text-decoration:none;color:var(--ink);margin-top:11px;padding:18px 21px}
+.cardrow h3{font-size:17px}
+.cardrow p{font-size:14px;color:var(--sub);margin-top:8px}
+.number{display:inline-grid;place-items:center;flex:none;width:34px;height:32px;background:var(--light);color:var(--brand);border-radius:8px;font:600 14px var(--tt)}
+.byline{gap:11px;flex-wrap:nowrap}
+.byline span:nth-child(2),.byline h3{flex:1}
+.quick,.callout{padding:18px 23px;background:var(--light);border-radius:13px;line-height:1.78;margin:18px 0;font-size:15px}
+.quick h3{font-size:16px;color:var(--brand);margin-bottom:6px}
+.quick p+p{margin-top:6px}
+.quick a{font-weight:600}
+.paging{margin-top:23px}
+.paging .btn{max-width:48%}
+.toolbar{margin:15px 0 18px}
+.crumbs{font-size:13px;line-height:1.6;display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--sub);margin-bottom:18px}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs>i{font-style:normal;opacity:.68}
+.subnav{display:flex;flex-wrap:wrap;gap:8px 15px;margin:18px 0;padding-bottom:0;border-bottom:1px solid var(--line)}
+.subnav a{display:inline-flex;gap:7px;align-items:center;font-size:14px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;padding:8px 4px 10px}
+.subnav .active{color:var(--brand);border-color:var(--brand)}
+.subnav a:hover{color:var(--brand)}
+.evidence{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.7;color:var(--sub)}
+.evidence .level{flex-shrink:0}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:34px;padding-top:17px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
+.foot a{text-decoration:none}
+
+
+.prose{font-size:16px;line-height:1.94}
+.prose p,.prose>ol,.prose>ul,.prose .table-scroll,.prose details,.prose .codebox{margin:0 0 17px}
+.prose li{margin:4px 0;padding-left:3px}
+.prose ul,.prose ol{padding-left:1.4em}
+.prose li::marker{color:var(--brand);font-weight:600}
+.prose h2{font-size:22px;line-height:1.5;margin:31px 0 15px;padding-top:19px;border-top:1px solid var(--line)}
+.prose h2:first-child{margin-top:0;padding-top:0;border:0}
+.prose h3{margin:22px 0 10px}
+.prose blockquote{margin:12px 0;padding:9px 16px;border-left:3px solid var(--tick);color:var(--sub);background:var(--muted)}
+.prose :last-child:not(li),.prose>:last-child{margin-bottom:0}
+.prose a[target="_blank"]::after,.references a::after{content:" ↗";font-size:.8em;white-space:nowrap}
+code{font: .91em/1.6 var(--tt);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--brand);padding:2px 5px;border-radius:4px;background:var(--muted)}
+.table-scroll{overflow:auto;scrollbar-width:thin;max-width:100%}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px;line-height:1.8}
+th{background:var(--muted);font-weight:650}
+th,td{border:1px solid var(--line);padding:9px 13px;vertical-align:top;min-width:82px}
+th:nth-child(2),td:nth-child(2){min-width:155px}
+details{padding:13px 17px;border:1px solid var(--line);background:var(--paper);border-radius:11px}
+details[open]>summary{margin-bottom:13px}
+summary{font-size:15px;color:var(--brand);font-weight:630}
+details>summary::marker{font-size:13px}
+.prose details>summary{line-height:1.7}
+.points{background:var(--muted);border-radius:10px;margin:0 0 18px;padding:12px 14px;line-height:1.4}
+.points .mini{font-size:12px;color:var(--sub);margin-bottom:8px}
+.points>div{display:flex;flex-wrap:wrap;gap:7px}
+.points .chip{display:inline-block;padding:3px 10px;font-size:12px;color:var(--brand)}
+.points .chip.spot{background:var(--brand);color:var(--paper)}
+.points details{border:0;padding:11px 15px;font-size:14px;line-height:1.74;margin:10px 0 0}
+.points details p{margin-bottom:6px}
+.points details summary{font-size:14px}
+.points details .references{font-size:12px}
+.codebox{border-radius:11px;color:#e8f3ef;overflow:hidden;background:var(--code);margin:15px 0 20px}
+.codehead{padding:9px 15px;border-bottom:1px solid #ffffff20;font:12px/1.5 var(--tt);min-height:43px;background:#ffffff08;gap:6px}
+.codehead span{color:#b5dace;margin-right:auto;font-weight:600;max-width:100%}
+.codehead button{display:inline-flex;gap:5px;align-items:center;color:#c7ded8;border-radius:4px;padding:3px 5px;font:12px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+.codehead button:hover{color:white;background:#ffffff20}
+pre,pre code{margin:0;background:none;font:14px/1.78 var(--tt);letter-spacing:0;color:#e4f3f0;tab-size:4;white-space:pre;word-break:normal;overflow-wrap:normal;padding:0}
+pre{padding:16px 20px;overflow:auto;scrollbar-width:thin;max-height:min(74vh,650px)}
+pre.wrap,pre.wrap code{white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{display:block;min-width:max-content}
+pre.wrap code{min-width:0}
+.codebox.compact pre{max-height:340px}
+.filelist{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.filelist a{font:13px/1.5 var(--tt);color:var(--sub);text-decoration:none;padding:6px 8px;border-radius:6px}
+.filelist a span{margin-right:6px}
+.references{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;line-height:1.8;color:var(--sub);margin-top:12px}
+.quizbox{font-size:16px;margin-top:19px}
+.quizbox h2{font-size:17px;color:var(--brand);margin-bottom:12px}
+.quizbox .prompt{line-height:1.78;font-size:18px;letter-spacing:.005em}
+.quizbox details{margin-top:16px;font-size:15px;background:var(--bg)}
+.quizbox details p b{color:var(--brand);padding-right:8px}
+.nextactions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}
+.nextactions .selected{background:var(--light);border-color:var(--brand);color:var(--brand)}
+.nextactions .selected.again{background:var(--warm);border-color:var(--ochre);color:var(--ochre)}
+.notesbox{margin-top:16px}
+textarea{width:100%;display:block;line-height:1.68;font-size:15px;resize:vertical;border:1px solid var(--line);border-radius:9px;margin:11px 0 4px;padding:10px 12px;background:var(--bg)}
+#toast{position:fixed;z-index:60;left:50%;bottom:25px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;box-shadow:0 10px 32px #13292a20;font-size:14px;padding:10px 18px;width:max-content;max-width:92vw}
+.empty{font-size:14px;color:var(--sub);padding:23px 16px}
+.empty p{margin-bottom:16px}
+.recordlines{margin-top:16px;display:grid;gap:10px}
+.recordlines a{text-decoration:none}
+.lineitem{padding:11px 15px;background:var(--paper);border-radius:11px;border:1px solid var(--line);font-size:14px}
+.lineitem:hover{border-color:var(--brand)}
+.lineitem p{margin-top:5px;white-space:pre-wrap;color:var(--sub);font-size:14px}
+.saved-note{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1190px){
+ :root{--side:260px}
+ .mast-body,.frame{padding-left:23px;padding-right:23px}
+ #sidebar{padding-right:16px}
+ #content{padding-left:28px}
+ .hero{gap:19px;padding:25px}
+ .hero p{font-size:14px}
+ .hero h1{font-size:28px}
+ .trace{padding:14px}
+ .btn{padding:8px 12px}
+ .tile{padding:16px}
+ .section,.block{padding:21px}
+}
+@media(max-width:980px){
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .trace{display:none}
+ .tilegrid{grid-template-columns:minmax(0,1fr)}
+ .mast-body{gap:12px}
+ #global{gap:4px}
+ #global a{padding:7px 9px}
+}
+@media(max-width:850px){
+ :root{--nav:60px}
+ .only-sm{display:inline-grid!important}
+ .mast-body,.frame{padding-left:17px;padding-right:17px}
+ .frame{display:block}
+ #sidebar{position:fixed;top:0;left:0;height:100dvh;height:100vh;height:100dvh;background:var(--bg);width:min(370px,92vw);z-index:12;visibility:hidden;transform:translateX(-100%);padding:0 16px max(8px,env(safe-area-inset-bottom))}
+ #sidebar.open{transform:translateX(0);visibility:visible}
+ .veil{position:fixed;inset:0;background:#102c309c;z-index:10}
+ .finder{padding-top:14px}
+ #content{padding:23px 0 36px}
+ .brand{font-size:17px;gap:8px}
+ .brand>span{width:31px;height:31px}
+ #global a{font-size:13px}
+ .tilegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{grid-template-columns:minmax(0,1fr) minmax(200px,36%)}
+ .trace{display:block}
+ .search input,select{font-size:16px}
+ kbd{display:none}
+}
+@media(max-width:660px){
+ :root{--nav:57px}
+ .frame{padding-left:14px;padding-right:14px}
+ .mast-body{gap:8px;padding:0 13px}
+ .brand>span{display:none}
+ .brand{font-size:16px}
+ .iconbtn{border:0;width:31px;height:35px}
+ #global{gap:0}
+ #global a{padding:6px}
+ #global .icon{display:none}
+ .hero,.tilegrid{grid-template-columns:minmax(0,1fr)}
+ .tilegrid{gap:11px}
+ .trace{display:none}
+ .hero{padding:23px 20px;border-radius:15px}
+ .hero h1{font-size:26px;letter-spacing:0}
+ .hero p{margin-top:12px}
+ .hero .btns{gap:9px;margin-top:18px}
+ .btn{font-size:13px;padding:9px 11px}
+ .headrow{margin-top:24px}
+ .headrow h2{font-size:20px}
+ .tracks{gap:6px;margin-bottom:12px}
+ .tracks button{font-size:12px;padding:5px 10px}
+ .section,.block,.cardrow{padding:16px}
+ .cardrow h3,.table-scroll{font-size:15px}
+ .byline{gap:8px}
+ .number{width:29px;height:28px;font-size:12px}
+ .level{white-space:nowrap;font-size:11px;padding:2px 6px}
+ .prose,.lead,.quizbox{font-size:15px}
+ .prose h2{font-size:20px;line-height:1.55}
+ .quick,.callout{padding:15px 16px;font-size:14px}
+ .points{padding:11px}
+ .points details,details{padding:11px 13px}
+ pre,pre code{font-size:13px}
+ pre{padding:14px}
+ .codehead{padding:8px 11px}
+ .quizbox .prompt{font-size:16px}
+ .subnav{gap:4px 11px}
+ .subnav a{font-size:13px;padding:7px 2px}
+ .evidence{font-size:13px}
+ .btns,.nextactions{gap:6px}
+ .stats{gap:7px}
+ .statbox{padding:11px 12px}
+ .statbox strong{font-size:25px}
+}
+@media(max-width:370px){
+ .mast-body{gap:4px;padding:0 6px}
+ #global a{padding:6px 4px;font-size:12px}
+ .brand{font-size:15px}
+ .btn{padding:8px 10px}
+ .frame{padding:0 10px}
+ .hero{padding:20px 16px}
+ .hero h1{font-size:24px}
+ .byline{flex-wrap:wrap}
+ .byline h3{min-width:68%}
+}
+@media print{
+ :root,:root.night{--paper:white;--bg:white;--ink:black;--sub:#222;--line:#ccc;--tick:#17594a;--brand:#17594a;--code:#fff;--light:#eee;--muted:#eee;color-scheme:light}
+ .mast,#sidebar,.btn,.toolbar,.paging,.subnav,.codehead button,.foot,.skip,#toast,.trace,.notesbox{display:none!important}
+ .frame,#content{display:block;max-width:none;padding:0}
+ .section,.block,.quick,.hero{border:none;display:block;padding:0;box-shadow:none}
+ .hero,.hero p,.hero .eyebrow{color:#000;background:none}
+ pre,pre code,.codehead span,.codehead{color:#222;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;max-height:none;font-size:10pt}
+ .codebox,.codebox.compact pre{overflow:visible;max-height:none;border:1px solid #ccc}
+ h1,h2,h3,summary{break-after:avoid}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c4-1 7 0 10 1 3-1 6-2 10-1V4c-4 0-7 0-10 2v14"/><path d="M6 9h2m8 0h2M6 13h2m8 0h2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8m-8 4h5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M19 16A9 9 0 0 1 8 4a9 9 0 1 0 11 12Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="progress" viewBox="0 0 24 24"><path d="M4 20v-5m8 5V9m8 11V4"/></symbol>
+<symbol id="project" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V4c5-4 9 4 15 0v10c-5 4-10-4-15 0"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M5 5h15m-15 7h15M5 19h15"/></symbol>
+</svg>
+<a class="skip" href="#content">跳到正文</a>
+<header class="mast">
+  <div class="mast-body">
+    <button type="button" id="drawer" class="only-sm iconbtn" aria-expanded="false" aria-controls="sidebar" aria-label="搜索和目录"><svg class="icon"><use href="#menu"/></svg></button>
+    <a href="#home" class="brand" aria-label="回到首页"><span><svg class="icon"><use href="#book"/></svg></span>Web 开发实战</a>
+    <nav id="global" aria-label="学习区"></nav>
+    <button class="iconbtn" id="theme" type="button"></button>
+  </div>
+</header>
+<div class="frame">
+ <div class="veil" id="veil" hidden></div>
+ <aside id="sidebar" aria-label="检索与章节">
+   <div class="finder">
+     <div class="sidehead"><b>检索与目录</b><button class="only-sm iconbtn" id="shut" aria-label="关闭目录" type="button"><svg class="icon"><use href="#close"/></svg></button></div>
+     <label class="search"><svg class="icon"><use href="#search"/></svg><input type="search" id="query" aria-label="搜索技术、章节、正文或源码" placeholder="搜索技术、任务、源码" autocomplete="off"><kbd>/</kbd></label>
+     <div class="selects"><select id="which" aria-label="筛选专题"></select><select id="loc" aria-label="按原索引编号筛选" hidden></select></div>
+     <div class="seg" id="choice"><button type="button" data-mode="chap">章节</button><button type="button" data-mode="term">技术</button><button type="button" data-mode="again">再练</button></div>
+     <div class="summary"><span id="count" aria-live="polite"></span><button type="button" id="all">清除筛选</button></div>
+   </div>
+   <nav id="results" aria-label="检索结果"></nav>
+   <a id="resume" href="#record"></a>
+ </aside>
+ <main id="content" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" hidden></div>
+<input id="upload" type="file" accept="application/json,.json" hidden>
+<noscript>本手册使用内置脚本显示内容。请在现代浏览器中打开文件，或从各仓库的 README.md 开始阅读。</noscript>
+<script type="application/json" id="data">{"groups":{"15":{"no":"15","title":"分布式存储与批量计算","goal":"从访问日志得到聚合特征，再交给张量计算","repo":"bigdata-compute-practice","url":"https://github.com/BuiltByChance/bigdata-compute-practice","intro":"\u003cp\u003e把七行日志变成可以验算的用户特征。GFS 与 Bigtable 通过论文、小模型和边界问题理解。MapReduce 与 Spark 用同一份输入分别实现。HBase 验证历史版本，TensorFlow 用聚合结果学回两个已知参数。\u003c/p\u003e\n\u003cp\u003e先用 Python 运行第 01 章和第 02 章的管道，不需要集群。准备好隔离 Linux 环境再完成单节点 HDFS、HBase、Spark 与 TensorFlow。02、03 用 JDK 17，04 用 JDK 21，Python 示例在 3.12 下验证。每章有独立输入，可以分开完成。完整路线建议按 01 → 02 → 04 → 05，再用 03 保存和查询修正后的特征。\u003c/p\u003e","test":"\u003cp\u003e给访问日志增加 3 行，让一个新用户成功两次，另有一次失败。先写手算的用户数、访问量和字节和，再分别修改 MapReduce 与 Spark 的验收断言。\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003e按键排序，比对两份制表符文件。解释计数不守恒时应该从解析、过滤、重复记录还是归组检查。\u003c/li\u003e\n\u003cli\u003e存一条更正前和更正后的 HBase 单元，分别查最新值和历史值。说清业务日期和版本时间戳。\u003c/li\u003e\n\u003cli\u003e把新输出交给训练脚本，标出新的 batch 大小、特征轴及标签形状。选一个训练集中没有的输入并手算结果，保存实际误差。最后说明单节点实验不能验证的网络、容错和资源调度假设。\u003c/li\u003e\n\u003c/ol\u003e","zip":"UEsDBBQAAAAIAAAAjV3BX63cswgAAOEOAAAiAAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL1JFQURNRS5tZKVXW09bVxp99684Ul46kcw10XTmbTI0zUynahQqjTRRpRpwYquAPbYpTZUHm4vvt4CNuZiLwRBC8DEkBGwfbEv9Kc3Z+5zzNH+h69v7YEhSaUaaF2xz9vmua63v27cUFo+yxjy7zLHaKps71BtZnmhasZypVgy1xNQtHl81jgumeuJw8GRSb8yblTQv7bNuieVWeTzPcnVd27eO0jhurC8YhUMevzASTdaJvA/PfXl/VIFN5Z73acg1NulWrPC62Y2ZaouvxN6HI+wkxw8rbCvFltJmp2kU01ZJtXZXjXzUfLkHA1+7/I/cEzPjbmFm1O8K/KDAB8un9UZY19pmZ5kt7lMW8deI1sie4KUH91xBuDpKm/UIy0ZZ7o2RiPPy8X8u09+6p4O+wP1J3yyZMSPrLB83tGW+VWa1A7axpTeqeuOIXbwxtvdZbo4XyZ7DwRbjOK48fBby+KYVs5tHFYzjY2VgUDFe7yB48WOIflAR1IoVWYY3vZGxymHzIGJtRI1OFaZYLMqqMbbfttYLxoGm/MM7PfOTYmTrbHeeRTNMTVNNM0UzOWfMNZUHI/dHUSaRED5l/lSJ6zxgdGAIzwaGKSPl7yNfKYN/hO+BO73fQ4P4bcduVFt6J8XKh8pw3+AQbKVknWCG13OIn5cTRurYeJ2SpcWbssVU48uwDJASwZfimXlRN1pdprVMVeXpBNXj1+gSVUJ83JEfd8lINEPhIEq9u0lgW0rz7X2zvqt3VV7bY/ksFe4KNw7HY0Rmttu8lTd2IshYglD5198efveZJxTyB//c3//UG/LMjPWN+6b67814J0P3nv3V45oed/ePeZ9OuEIuJ574Z0Jupz/gGg958cAVGPd4f3T3B9xPgv0et2si2D/l8k73/ez1/+F9OPzLBf48RiJmPYPoeKLz3We9d73TE+6f+qYmrg9apRrLXJixI/4udePgv2e8P39wDo1GlazVRbOu/T/RB1yzH0feP+sL/BD0+Px9ntDU5LXLwc/R2iO9sQwy8bBmbKisXfwffM+6x+DPF/KN+yaDzoD7R697tn9s0jcmvf3zm0dfjT745uEo5edw3L59lyCv/HKh/In88c0KPMmfYAAgY1WahjavN3fQQlZvslYBvOZvi3RmUBFPL0FBYJAXzm/fdjhu3VLAJZCbH1dY8pAnUg6HrmV1bZm1liUmCAQKa57DEsumeqS6Yucw0GZ2N4Bd5XGvdAODzinfhHsyeKNPvf/1P/riLyNffyF7Bux975eW5NM+/7PvKVUpXUhR1xApimztLqDx5sUh2yzp7YzRVgFqCAgi5/Ej0BfthoBI8POdBvKXsioFR7hCusjOVLvQPVtWOyUWP7GVSfBBGtBbVUNbY5c7PXWGLOUXUH4ipygtMej1DqQD4oogWbWpN1rsYl9vlyUAqFaLcRm3DELatgVNSIPN7XheaMFr2OSFJouu6ZrGkhXwFK+AyWgFX7G7JzvM98IkJTGo56k532b5A3PhFNBn2W1d2wOLRcLPFRmi8lyRbnjpHKelCOlaWG/G8Uj+NNPzbONMeY6XnE6n8sFf/O/xwCC6QEUWhbOTFrrCt/ME/1YL4csJQInmF6QaSzfG2S67LP4XPMAdojMKp6xWQtQyIll+GIJvcrBZgnVSjUraKqg0Q0vnVumMx98ydR3IgJ6zxXmCZf2Mr2Z5cdFaL6OSbBkhbshG2HMiluErJz1FpiJltzEMefaQXxbsrKH24QeuCZ/PLxSeZoQCRZVVIC/qK+V6biIuOZT5aQxKcDPfIadHmPk038sVdFyZcvn97oCCkioBYSxA1l/uWbEkay8Z2gLGDs8usVaO5ZLsNGzNYzDHwUwCjeCJqPoL41XLjjK6ZnepeS4JAWjqjXUaNbGWnTB2jncpO9VhSlVMc5rWorw0NbpbhlYD01j1lUSjnO94ZE+TRIZCKJ6w8OXNhIednjEY+yRfU+2gp9I+bSXxEi/lkLa1lkcHjeMD6UV56g6J6Rscd2ELqEeomaLV0j8tMZW0xAhfrctdwtDOWOvgd3K7g9x6Cw2d1do0Y9MtWyRubFIoF6tmxLEaeROIuZnYHWeQLH2SGPG2EUanlEcjI4rZPuaZXRklaetyBuUXsNR4bE4JemaePJl0CwQJgNeBGVqBSLsF/IEfqA81FT3WYDpF1sFn0T+9QQzozfCP872LfG+sXyTqjQQVSCZ6Nf3lHmZvYIvHWE1vJnrXGRImnsDEp7C90kdsMjBsts/YC+hQxu7elwHXhNc9HfrW5Xfb4mOqNYgX6xxhAxOFEHtks8uXaqx+acbOEJa1uWZpq1ZhzazXP0pLTCuxLMkB5nAghA/EfHeLJXeUYQWFkcyktRWDcuXEJiW2veS2HBpi1TrA/mVPv+qpebYvJZuIk0jdXLHFZhqRvpAxmipbhC9S0+VOTHwoNJXfXaORmoiar9TMw7BQ58E+0gtimaA1yVq9QDS14XluVg5BB0livCHFAHARKMH6GueRJVCC5nx9nyYbpv1WniLF6NSwAZPEAcvY5TCPzO4qeCK1BOMD/KUohvpIzqgImxUOJgk+k67L72JTVKQq9JRVZkvKXw6juOA9VUQoP75TpJDexiK0BkMMveHlbdrapWxcqTU5H0YFkkmYsDEtpq6EibmwLi8RfCeGR9RDBDLmCo17FFZ9ibsM0pMgJujlkjhn1DqsvWskqVhWOCG7L83hTgA68zcV2rjXF+ybDIRRNvpqPNvrsrplrWF/rLMLlVb1chh1kOOkd1ugM0d05+jNU0JL+4WhlUnU1CYwTOR/t4Ct2jyZhyyxCO5inatNhIezfOdCCjOue+I6QDt/9Yy/PSRPIohr0/LWcnVzgxU6H13EfYGdFvEiP5hj3Xdgs1XpiHZss5cpcr+yRofFuqG3u6TfcoMonvCMSmxFd3CZe6sZ2jYwgtnId5p4JPtFU2dzHtpsZxUD2bOYPUb7jQxJZkBZ/QZQSwMEFAAAAAgAAACNXVjtIs+BDwAA8R4AADUAAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDEtbW9kZWxzL1JFQURNRS5tZM1ZW09bSbZ+968okRecYwcMnYtaSUunNT0zLyMdzUjzgtDBwU6wxmDGNunOUT/YgLEN+JIE43AJl4RbLtgmTYKxMZbmp0x21d5+6r9wvlVr2xiGUWt6dKSDIsfeVbVq3de31r4h+j1fYjGrXFfFXdksquWkUf8sny+qzV21mTeq74xazVydldk5mfv489mizM+21mPWXtyox4zTlHn8Wp4VHI4ho/qi9fpla2+5tf1puPfWrT78++N3//mbP3x3a9znxBV/O8HHkFpMW+WMSp+b9RnjdEvvDEz4/D9c3rX+wXy/ZSXfqU8LestfpwL/gx036H93v+dip1FdMKoxbBZ/n3uut/YPuMe8vlBosut6h+Pmzda7RbX02Vwrqa3kzZsk80zDXDqSh0VrftpanJFrx1Zp2ywVIRvUQTK/KkJg4nh7sbVUMqpZVfzcKh6r1E+ytGo0MjJTkIkZ7LHKx+plVhUSrdV1mc/KF9Damll/oTbWWVmtZEYtV8CCVY5/iU0TPzK7aebnVPZAnS1pfozzVypTEr8LhR4H/QL3i9/99k8Ct4pvA4+j3od4aJVqMBAI/NfT6FhoQshKTh1sy40FefLRaubBJzG8/o6/t0nJuURr5sD8qW7WN9vrGyq7q9IvzdJ2h7rDcd/nj3oDwcg3jvuRqfFxb/jpN2wJ9grxtxPhEUa9cb+vvexwuMXQeMjnD0ZuTT4d7u18hcrv93XIOW7cwLm6nN+GsbS+6kwSUuIJvEwu1qBZHPKKgO9BT9DvDU+4ff13+z0939zv835zLXMykTKaJbm20do+h56gUbm/YH2aVcsrxKstvn2TFr+b85s3r9nw81kKWgeL9tpvA/j409NI1D/+81la2+mKgdgmKpezmhWjNtd69Vrmn8md/Y6AMjUnqzPyLCcPX8rpA1jPqNbhc+b0KdQPH4APqUIFtifjcPylkka1BiLsgvhU6xloT64cyPUDubMqcxW1XsNPo/mKyKbLMJR6tStrS7J8yo6o/WzI5vaP/ghUOjo23DsWjU5Gvu7rC9tPbj3WO/ompx5G+qJjfjf/dj+C5O6IlrzvIt7MBfjDQjt4b0TDT9lKV+wNo8qdtxDeKjVbxRLnFnmegkgkT2pObeTZIRBebPvWdk3Wcir9HqoE62xMW8PniMwriv0Si/MJ+BLSldVsyPkt8zBtHW9ajQYRqC2ZSwet2KrVTNpazWewE8rEKZk7ATUx7oV8YYFkZ5Vf00oOWW+WfElrFDFuNsgssvRapU7M92Xz7AXpOzFjNLdVvExLcxlz7RjhRNyVT3GtGB2bmvhLxB9+AtJW+UQdTbN9wZV9IXF5/IYYOiyab0l8urPtB+wWRFt7AOJXlk5VcQu5RJVz6sO2WYe3JWVpRtsYqmInbMXSEFnc+Ur8IfAtOahcqyFTEQkQqpBaVXoBKQ55zDx7q1J5cU9wAiSDaV8jdeaWjXpWxnPmfl3cEdanE/L1u/ZOEGlny4rRWBcjQ3dcnkHnCJ7T5SO+wBNkgd47rnvOESHPizJVAWXRD4PZstiEyUaJFO4TAzZpkjj9Fild3G6zBT5w2CPsQ/1CnsXgF8TEwq7MvaPjI0N36TI6XTkyqhmrvIsQYcVzfQANrakfhUzWzGwF8qiZhJz7JH4UvEMd7tKxOZ3ZdWUTP2K72+0W9qeDtupUxa5Rzchc2To/x7qsvLLKKAWfjfqyWk+rQor3EEfNBNI/9C1TJ6gAHYfibAMKKv5a7mTsAC5UWsmcvqrjcGqhCQ2SDxc/82lcqN7E4LKQykyncI68uiuHtOJNmcio+XlUBblz1GFHNl4oeNByhXfqezhuVC5v1HZ05crAgY0qeDrCPShbJBjknGlYpbcyvwgVwO6yUWBFQs9wR5KnvmJUVxHPvGoekCJRaa2y9uP1A/YrlVpWR0kVq5vZMswrd2bh6LgFKtDsqHQMCgTkwFUQmA4haVRyMJg5c9gqHtiVCAri0EjmZOVZR3g4R2uJCoxxuslcG40mDiLVttbmjOohZc/KMyi5YyCuz6jkyGxWedY4q3CIIx45lXD6BncOObeiXmTg81bzpfqclrl5c3/TrO3hS9sn5sEopyWZyVkVik+zFJOLEDxPfpjb/RJDxoCu0qijX2IZ42xVneVUNm1V4ux9fBzRwvDLNt3OkXW8SwbamzYaBXYaZDvkVqAuXVIWkCAp5JMN6IIig8EMNKjTKymlmgFaUAubZuOZWUd9iJM1k8cqtk/clkpkHa1Hpg+yQ5R/7bqqU4xMIOre/Moq0o0Daos2DtjMI23A14FJzPqhUd3hwoHogAQydnYNJhj8tzFBG/Nciwfai7ra23XoCgRDcLGmrO0Dc6eGYm0exMxlbbb1NOxHlthZNevAhVuyMkv5SoNIyoKpIgcGoewOoEwcweW7YSWHNoXWWrU1XefjRDz11qhlWVt2Itah9WvK/UNbKrfX7QtEouHAw6mo3+eORENh7+O23dyPQmE8Ck+NRqfCWPV5o94uROALjUZujQZDUz6b9K3R0PjFvdcudy7Wy32R0TH/OFjwRwKPJ34RawxewRr/zDRmHU6UROBdMQ2ZAKbR6qVC0DYQK9/O8bEzTgzdVuu2F4Xc+QKiUYx4g4FR/42B/oE7noF+D+pgfGT86ycB//cR+j7Q34+ipXEBxWXsTAzSXTqTcj43ThdkOoOcgryAPC8GOlW4fds75C+4mPDcBi2qJbmyUd9FtVcLb1Vxn0UhcCHUyzK5VzEHGpoFetJayUM288Oe7YXJRfVxmy/T8LTI0EJuv6dCWACWeQ5MAuYYXSRSlPgYIeV25WEeKUzLjFDOCs+AUOspVGjCeKkKajm+EKhDFK8vMPxDvkWqY6zESa6t1mlYi8NfLZ1DC8hhpGtkwUKT6Kxv0vN8Fs8pEvROjSqpyCB3cmww9JAne63iocz9RBBB5zwgg8vGcV36OUgApXKEKsGok3MPQwuVQf0lSdlSeN4pTSyK1VxRW8QLdYZI4oU3uJZE1GXHriq5PbmzTD6mtYdcQcR15LZiz+XrDVJ/OmOexTr1irx3uQKFI9HaJQv4iXnQMlFSvj4n/d/FOiXOIe4Wjdq+fBFnsRmX/zuhrgsCWXUrKZNzsvYCHTKKFpxu/YA7T/TrsLRK71M/OzLJbW+nyxxhDNmKl4xGTpY2gEgYbZi1KhXjpTpsSuHMbRSQ+tIBlV56kqdLoWfgmHb8MKxq7S3jMoqk/B5F3chQb79L3HGJAadL9HpcAr9uO4dHdNUl6t1hypHeaXwIaQA/pN6DHAgNDMPjnkOQoUGX8GgSVHeu76Bv3nQ4RkZsmR2PwqFxMRoKBv2j0UBoIiIC45OhcFT4/I+8U8GoLzAadTjwQzwMhkb/EukNPXoU8UddIuifeBwdc3FP8gCtwU3h6R9o/+f82iHwF3gkeL+4D4gdCtun2r/0WXH/gejn7fQX9gYifvFnb3DK/104HAr39gQmniC8fFiZeOzvceqd349R/8zULs5GgiFwNhmKiAfCbhfa7OqrnJ2dE9gxHpjovSSFcNPZi01PA/6g74KoS0x0lmyp/uNB1zNbNjc9c0wG/KN+4iOImOi1dQdb321r7J7T6ZgMByaivT1hv9fXgyv0EafDG0GLFxVtCg8E+ckdl+0l/S74iPBO+C5RvofnoKh3D7cpdG+46/J0NoAcfjqHHY5RfzColXVh7F76cGqLT05Fe8Oh713kHlPjEy4RhQ6ekGVs8+rjQ11bhoeikWHQ05vYbSIT3snIWCjaGwy5xFjggpg38t+hRzYhZAfRucpJ+yh9PBWBCRGBM/p9vfqqWwGkkkiv03lhcnhYMEQuhNNwq7GAVg2okKR81cVm+mNfghai+tYo3dG57hF+g5ZmbfjSMSzpk5eJ0V+UFDju/aFXrzv/YZ29SAtH+rPvIkXBS6DhnsulpMfVY1f5HpcHNR52/6VtBAVcg/9828OnUX9721e3+6/bONBNb5A2euxtD0MPr730K9p02+kgJY5ORREQpMkhghIuQYvDrCrUDHhWOxA63vCPfF4uod1XMXknq9aOGW8UEcMLLvsOXrd9f+gHJEVt4R+IL94xTE7RSwswp800nmj4g+ToF0ifnmEnZUeHw6i/MbfiVP/nEjSaOSzKRLUVz8gsdZ4dwEb9nD3GPaSKrMEF52bG8FwFsI37WN6g6/UKEBMd0QmeSznSOY2d9zOqsCIP9xiKcYtFTWc9K0szNNpdPrRODnCvTBzIo5hsvjcT+xpqbrRWEm3wlTOar8zCinm4bBZ2NQ7UzXMb2HElInhQ1kjnwwfRPyhQGwE7qNRBjNKG+P23XigGwtmzAQ0ZAIEZZulCy/N0h4PBJYqQ57Zr4DZAEDezMrmFYtaZCOmauYm+XjDYA1yR81ttvDdIMI/ax+1FQj9LpzL3ErCEgRRPvmWeCFzfpB0VgJbUVhXlsrsF41kPdYXr72XlnOY+ncEQlgZoSZYWgVE7bNpLg3oJwG/nuHMKcndzqw7fyN0Gmma0T4C4Rn2ZIEJhkc0GKazmGlAXM09G4qlOaou6c+6+tE+wAwG3yfJZa+0z41LGvVTbPQTRd639aVnepOneB4CIj7gPnQfQBM+WADpaSyvaLlem5PDI1vYp9zyMvfMpYhM95vmCHkQu6lHCAnkOtA5kjqZdv0Sw8XWXagnS6HkhOxh1HPUGjXLKcfUyy4J20DSpQXc08BHIbZ2/AJcExiFoPgtqcF26C+1HLSfXzpl7bs07Y+B2Y34DovzL03WKZUJoHdtycDF4A5YDP+y6MjN/gfGHUCPvOQXB7fwzfvOiB7nLNCavPOu4QiueJCjdGafElwDUrPIu64YPtoe613stK1XGV9VPBeQJ1l+3+9IbHCgbmNEu3VCfhgL39LcBF1UJmjkVmrK2B8sCPguPh3xtsQbLI28Y1brK7lvZExIAYrQnWzTKgHiae4qP9jyZB0M0G9Ri8ECA5oEnH8EuwenV2c7Qkd9CmdslSi9dc0ryk7aqeVLMeYwGhqk8dxe21+vE1UoQQR44yLUN3ed9tPbfoEnvenFzpU2/4iqD17jKxZso0iGnHbqUm+V2WubmCNAb6dF+vVCotJvLFRiAwq/9nESLZdGpcaonreo3mUYT7ctr3dFTTLPefrXh7fTwsswdKvKkPXkvNWBovkK/9yiSYHbB7K5OXEDsPo/HP6uznb7EOp9RRRqKURHYj7crVY1HBVhcWaVfg3q+b3ey9Oa2o7FcmRI+1uMeurUr+bGh0XXag/Kdt2hFaW7YXFOvdn/BxFcnMW63+//9m+D/BVBLAwQUAAAACAAAAI1dXkKmvkYCAAAUBQAANQAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMS1tb2RlbHMvbW9kZWxzLnB5hVTLbtswELzrKxbqhWyZQpIfCYL42F/oRRAKWaJiIhRpiPTr77tLUZKNpCgPNsidnV3ODtUNtofGai0br6xxoPqjHTy0sqtP2req8UmCG9hr23w4ZrvOSS9AS/PuDwKaw8l87LZr+A55Vkx//DUBXKqDEQ9vkIEdYta0C7nwtoNshNMaauUk/K71Sf4aBjuwVJlzrVWLEfMuUx6Ql4PSMrItuU5b7OxoHeygVefetnO7oRSfkQYRvTLs4RbwRLkL6KakbhdSAWYOxVv92N2dxbs90VlyVLKR1IdWzrOo3VbA86TYC+fJcVDGs3SQdZtiiZDCk9o5iQOYGHZQskxsRcEFsFxkYsMrqE37wPyC58gY0NXEcA94FvkMQDrc8ipJGql1EGsZNqMfHiZ+PHk22Isge5x6I8CjBmeaTBxvSC/vIFXpXYV8ATTaxpn66A7WM20FHNRCVrs/totEHZphLsUJ57wdbqAMODSjbFko9VN52TvG+TJydJi2ZCHMRlsdVJAGWeimY6kFTGv0EqrgQ1VPNeZyHe6RK7RWPaRhKGQ+ktHyJGBfX1mI80/x0UXhcqRfrEVCoUtQ4RTTGvmtyIptXmR5KtL+9azkxaUiz7IM5/4/WEGw1b9h+5uXE2y9yb4CFvd8KwLmEba3+y+Lrgm04QmJ2Jw8PghSssw3eAwUrEapBunQWdNDmN3wuc+Hg9V9qZGej9LGN1N7fDFjQMQaYzx6v7yWRRUmfKW+RkRFpmAUwHHGpvGEegap8bNTrkRe8eQvUEsDBBQAAAAIAAAAjV0dviFKhxMAAGwqAAA1AAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9SRUFETUUubWTdWntzE0mS/3v6U9QIYrBZ9LLNTSxrs8dhZmEGBgKIi7nzEFi22nYPsqTtbjGwDBGywe+HBNiWHzK2wQYvYMkMxg/Jj4j9KIuq1fprv8JlVrbabRsY2NiLuDh2B1rVVVlZmVm/+mVWH2K+qnfx+NlAMBKJsuLIIjtb/80VxpfGjdQC30n9Y3PQzPyVXQhEL8vBWLPMjME+6GX0rhmve4x4XpIa/t6dZIX1/sJ6vPhy9lqFx+P1+d3tkaAc0ryXz5yqv3DG0x6shEn+tgZ/NRTWH5WejJeejZXm3ore8P/3dIN5zOyQ0bddzN8rbJBcJRyUb+3tlX4Fk5o9L4y3A6LLn2PKX6DHIfzX7atyTjtAGrK/dz8kLavdbU0BTXbMLklHj5ZeDBojq8WpjDHbc/QoDDXvbRU3x3j3BGsPRKOyyvjDQaYKa6honudPSz39fOthMX//XbzDGH7Icwme6Oev46V7izzZyzdWi5P3jem5Qn4V+vPkg+Jfc5aZuyeMsR5ohz7G7DrPbhS20oX1SXP7Ee/JvYt3okI88xhWJ1Sx3FTtOe7xwVzf1n/H/F/Dw6XbelskzKphRDE9AwMs8UOjZn9nsXODfR9ol78Hlwjd6wN6AH+AMld0VQ60K+FWBpbk6WWj77k5NwgvSvEkPBjZEdRpvQ+ei/lHxuM0zGCkX/BkFkPlv05d/l6SaoOyHlBC2kmpVou1twfU2yfJLbQ09rc1dpwV8lu13vJrSXKzhkBzs6xpHl27ea1i97kSX8m3onKzLgfppfOXeE1u8ERvX6uwH8ULyynize4zvYqFPVobNIt/wdG1Xltt6dAhxrt6YUXFzFyp4xF69Mk4dAkwJVjnCskBNewO+r72VblO1noDJ9+7ZBBQ2Mnwqcelue3C+jAfnuHPB8y3942xCbSAvYGcVjh61G4W7nXssvGs0bfB5+8Xk90QfMXFAWNxjj8eAPNDJ8aXuzFEuhbMrVfG0JPCeq6wvlRKrZRGMjy+CS4DDxpz3cbjVZ5eZFfaYi0tIZmVxleNzFujv784tc6Tg9AZ43J02RjKUPjCKGt+mtnIJqAV43dkxuhN2hEAm/5PkUgriLwsa2CdZjBsm65HtRNer2q1eFpFD2801qR5wU3kD7emtEdDSosiB91BCEN3VI2g6yEC3ZGwOxRQW2V3cyim6bKqeXd3b5sIfE8gGmhukz0RtXV3wgOvvMFIs+bV9EATTE9v3bsKNIcUOax/qN3dHFFlr+2HqzE9oiqBkKdNbw/talMcgPAeKAPTIV29TeGxL6wIQcGIsHsK29PGqzlwFIEn7NmzV69eYsX+VSPeAb8Km7Po0aUUbFgEiaUUuKo48pr3rppzi8VXz3hvd2lyBIxvPuswXncW8zNmZg5kF3I5cA3vn+GPhnhuBCYBj8IuJ1HwgKGQfgUBDY6nnqWJJM9Mgi6sygcw0gnQaIzBLr8HepZ6BllTpAngoA/gEqSxGl8NiCisDwEOwpTFTAqkmJmdUipT6kkYvWM0E8xq4dWHdvbRo5LU2NgIj1IgpDTLX8DsX/h9PgnmE8/V8Ox4c9wnNQfUgPjxe+oFusB/jk5VjuH4DPIliSdeIDr9R0Brc2CjgD4touoAi294Igsb1ngaN2asPVSK583tB7AE2DFGLlmc7YAjgG+NmjtJQsTGqBKVW8C1jaywtUP7jc+/NlcWwDDgPt67zB9sFfLzpXgcwLvs2U6xaK1N0mSduSOsLEWKCr2qmQ1hrHbXWOwXdv709VPnz9edJp1/YeX+u8AGjUGlpYW5Y8yJkcxNZgBPvBcpLT+QPAn2I8rXbmuS1BJRWUgJy0wJY4NH04NK+ITE4E9Mk9VjDDaVHtPgX+UvMqsTfT2qpqtKtML1Y9hV6dFgc+vwrLsqxTClxRrD6uqYCzzkInH4J6oqYb2ixXUHZd/9Uff/qN/BFhReeRcElFfxAVj/4Dpa1Eg7UwBB9EgkpDHrTasaiUWbbktSUAalhJ6of6Vzfc2RWFj/jOWpsh5Tw9Zg1F0IqKRnsQ4y6g359jF2MxCKyRra1lIFfVIhRB7bNTcMht51oUB7UzDA1MjPJ/CvBt81S9GbiqboYM6ykj7RipNcP8bCx1gTTkBT7ZraGvS7Oha228R4aGmS9jgDJgdf3KER+IT9bG/g4VPIPYfzgDUSkiGdYhX+Y4QClY0Q8eXzBigcroUBdPHBHILI1g4dPTTU3JmCIwx+AtIU1l84OBXSof5+Gse7u+CYgsOKmBXIL59R6UWEqMxbc+dxMb9EnYCIEnUprmR5/yzSlb4BvrZAJzv0sSAg8QIOVGNgBigSTO2cyZ6GP+uE4473zhrDfWIUgoDlukaUUNictOjd1HqpMw9jYS08OWRmlgE4oLfAKYbdAA+Gl/n8JChmoSSChsBUwCE8pC1uWXyZdRJHQQsArAr5BWQomRS+6e22UZ5+OrGedw/hCS+OajS2sAEJI4jjO12lubww3hDRPWSt4oEQHyF9fhIfUqsl4L75CVRf+M1Ix4v5XjO7VNjoQ645svguDiQxgVxl4w2f7gH2gWYQz+/iQ4X8U2NqB9IEVHViHh5Ic9QzLRaCJOc5X06AMig/tUrWKo1M4MG0M10cnRALTOKRBv2zQ4CzoAZPDqO2SwvCnEDgjGGw0AIjhvwe7lbzz3O3U4JaWKL38rc9r5wU3UgkC9tTmHEAgYIFrN/jmwk+kyvOYQvQYtBbcHRzZcZceQr5Fu9cJMIMxkFizSBkgYOVprqL2/OoTC4JPjSX7/HcM8oSoKM12y5xtMRBR2DvZQZJlO0AUcK1+T9GpD7Cv3Bs1f9FElazj4QJI+O+t1MgsKuVdCWHYOdAMoYnOYTXdKqwM2d0ZMGu5RSJQQiib6ZTYENyBTIk4R9rWwIv6xoiYkReguH7/WEMdEM/ouyUIxbyed4/B7MaoyvgIaITjhTrFSRxkInCDiuszwNCUVpHYQK4CQmByMxx1lJ80tzpYecjzYHQt5Gmy7FwGIDEzuQK2zuF3DDAlfm8k2dnSISYGIm/8ZY4CnBAc2vLTkNZgzPV/JifVRn2mCZr5B3Kh/nwAOxPM7Nd3Mqws6fqL168dP3sxQtnkIIZgz2QATNKXYVjvj31n6fEa0SFnm4+38Mc+SyY2JjIwBrpzADYIMcjZ853wZ4tDmeLWw+K+TTKOq+EY7cYNPEn94i5IfoBVMPJA+NFWkq8DiyOYD+7Bo0IZXMZMzMPz0Y6x/y/9/l8zOx5I55qBCgnnopA+VVw4RUAKhIDPNlcfcPnZyiMHHzPddixcm+TEraM52I3IbdRgLI0AUFllJDS6drAMxgPkF3zfvD7sMVP70+CXnbqyhBvX82hId7kIQ1wakN5Gu8CJFnG87BrCDxg+5r6oEG6AMPzPDGGQTbRJQ4usRVEBzsIMHPoA7ydBjTkg2NoHEDvsWXnvsGEROhHrBc04R1pY+mJ2fOCr72mlYB8CmI7cAnYSaDlju0p2BWwWlRv7VcwK+02cDPvel3IvTRXnvHEGhiFdoK1IuHoYn6ajtLi1AoeAwsp9PXsJiLu4BiRcuEYv0fk+ekB1hhs0QLBdqBKblVGeoi8pZSOQ3IFmM0Ty1gAW8Ej3Vkt4UlIwybIK07lsVs47AlFWkHdoPXQKVV5xDzM3X4jqKiNIgGhhmhMb8TijzixygDlhWEaM9eyfPs+DG9s0ZpvQK/eFNpVABYaYzoFYgpb6Fi0/c4E4BGyGZGvIZXZCxG8L4uaji5juudHj6ZmjTejsAZAFzzm0zmrS8cTPj+Eald72G5ZyAKXRneLEpK1RsHlEg/IneVtWlauk0xNOwuG1Dcy2rdWHALlEOcWT2C2WNgY4H04oTHbA9ueSl64kpFtQkNyMSJKtt8YWyJsRqMBARBDgCSY2SyqXONhsFygbRTWrNEriLjmjQZU3X0UbT2E+4lqXOkZIz1lHQEdkyKHQjVEtg4pNE++ZP/GjOk5ypYJtY3xWb4MJ/kyJJLwirQVqfVLPGnHs6zx4ncnWCSmg2+BzOmAj9qetAwjjCYFj1kpO/G2rtfM76vxldPnj1S/DqTQ1V/UHLcy4C+O+6yE2Y/psgAU4EVgEaJ1hC20WSmt2lsSs2QjKEmHvvTGNFWAlhy+yUSbyF/lmCODPcFch+84QO7EH69AHyfe6xHmPEfuumiMjfg0wv6J/elggJ6hQFOd63BF+w1dbo8yd5B59faoV+Ql7jbYRZ4frD+VLklubosw1/lA0wl2GMZBwy2R81m6nL74/TfX689dBnnwFmIj3LK/y/mLf3L0wJ24v8elc/WOHlEleKDH2TOnLl05999nrl849UPdcX/VvtcXL129Uudy//DDiVPNunJTvkSlr4h6GmO1rsolCZxg9sFRVtu122Sp6Wix1HKB63V28sBYL3IpN9hM9txqD7lYbe2Zi99ItWgCpTWmBnQ4iE5KrDaqRiD90G+frA0DTzoJ5oU0ORAL6d9cqfWKplqRVJ5E0wMR8Fd97fHB//wnxGFZ66W3tV5b0EGhFnkAN3pgnXvFCqP+HFFvvE9SrXefvriGD6wX9fv89WI84UMYgF48HNQQARAWLhTF9k9aMsrFOqeQiw8fl4s9PlkuHFyAAWJFeyX6P1mEvWTkd+5AMKhCQO4TtsfRny7aXvUnSK36fKmo8KeIrv580Uq0+VMk13xypGJI1r2HDkKzS6JN8b7XxBalQ1hq4F0dZmYdWR1V4vcyNryv6djhkIbsPAYCZKSeE3mSGhrY4QrXYTETa5V1VI658e/v5NvsvUFfKSp1+4Pdxa5dQ2lfwhHAXHuby/LLopi7JaLCCcjc4Uj4XFiX1YDAO9ytOJDeIklysaqTX/klxNK6ikpJ0yPR69CjopLdkaimBa+wngVnBnZq+Pdrd11/YMEIu6GEQsx99czlC/AOXqEkSPpuesMxePHLL0xXYzL2DMsg6eeAopcbpbuSrgairDwZO/PDuasH12DpSqyO9GRfCU1/VwcW/dJVaY8pB055TPAjY4BWBW/XtQRCmiwKgwqu7o7f4/FX3UV1P2nZPmvN9vqUFmYrs4/XlpWiX2WlvmKt0MDcf2ZHzqNnykvQWIW/8gjbM+QPTG+Tw1a5E7UXVsSfTfD7BmqswF9aSAaJfkmoBJHiOix6uzCccIQzUnZJMZHevS+QQDkq4aKHd2+XkLZvIHJli0ATU2XuplCk+Qb2jRBGis5WBvZTwHHMih2ntQXUcqHCK+rG3pDSVK5QaGU+7BY8xgPjXexHWLW7ntnVC0+LCtGDZ5jYTHU4cWhvj58iTR561Or8JIC0tavzxxzlfbcSRltYy7KopcVsabBVNDxy4C7hCPpfCNp9uSv5yF5r4kl6ZC9jPrIbNxqQAHQEMYyDre+9gjjYjSjab3BkV7nmD7kgsHuqforaKRFuK0Fd+xWznPQiZJvi9lPkPSLppW52DkX5hl0P5VuPEEJJSPcEMXirCtvRY2a2eeZeYRMSni0qm5Y6ejDZGF1Gov78qfE4SRc+mFd19WKFOrsBCQNWm0VNohTvgMTL8gImByKNpps7vMJ7iIkCJJGQrEEGU3oyTvUJc2CBknjKk4qbOb78gIHXa37yWEeLIms4aeIBjOCDXTyRNcuVWcpbaKi59Iw/6Bc9s6CemV2wh2BCvv4MSx6O/pDx8d5VXOPYsjV5uUZARdWRDbCTuAxHI4orLVbtq2GFDbx+FPfOVDLGdKaw1Y1lpswc8zFKbTAn7J/FPtNzjKrhmBpWiytF+o0J13YKE6sakSBDPoOjuodgddYQSFN3pdB1pNmBpXcsGm+nUMnEOGZXIxugiJWblsOfJ4fRE9kRc/ueFQV9Q3iHOthn3ylYUQC5//a0+XaMJ+8z3AZWYgsaU1hhEiVuBiSpwcxgTv6/dO2NxdUGqg5ntsGev1lnVQUsldEKhP8EW8odVDS7xorb3XsW/qqXNaU1TNU6MY/9kci/YJbmSHt7JOy9AusKyadpPY6p7LLCZ05lw6+XsklbjkO249uJ0Yni4sBnTvEvqU3TlySw3ec2qC4tSXi7g4HaX5zPFbZFRSYzKKJ0gPemaH8ZvWPG8KKxOULXN/z1KN+ME3ZgVItyH1XMEOryW3gRn+0wxoetWx6Iz/KNE0yB11ZvB8zsaPkjog4IeNgFIK3Y9RznSq3iF0pT2yKSrYsS+xuG8jXJIViKvUyx/enO3/qoYaCbtprRtyEKY/cRX2CtsC8d11e4mq5FaLFvohAy8vHCRq+zYodImrwPouy7I/qYga6GUIho/MfmzPu/NiKY7Zg03oxigVBYxXlPg59JrGOJzBjtJVNROcf+HAOBx77DBLzHOjYBBNa7el/SavCDCyykDRvxfKkHgYDwiW7FsMBWDdYGABM3mKgx8ws0g5VBf1hxcakP1oQOEJdwOHk8T7OWJuax1F2+ISOUwfJ2esDM/Aqnz7WKQ44vkfbdcuzzYo3Ti3vuqEREUincSOfoVhTBFj/8o0rNbu2PLo+s+1kIO4f/RVUOQ9A6l/MJrBIiZFFQ/TNOEmXV3Wsa6GTXXvHUsDQW+4pOIvuEtUp05Rop6eSEcJTl5Bl4wix3kw7WB3vJYfuTNzgpyrdzVE3F4eJ6xbpbsT6DGc9adzP5FZ57RocIXqkszeN2HlvC+16BrHRp9xsu3X9x5Xa7/599XPk/UEsDBBQAAAAIAAAAjV0VtpY+MQAAAFkAAAA2AAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9hY2Nlc3MudHN2S8zJTE7lNDIw4DQ0MOBKyk8Cs42B7ESEjKkBV3JiUSKYYwlRZWJgAsRIioyQtIPYAFBLAwQUAAAACAAAAI1dOODn1SIAAAAgAAAAOAAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMi1oYWRvb3AvZXhwZWN0ZWQudHN2S8zJTE7lNOY0MTXgSspP4jTiNDUw4EpOLErkNOS0NOACAFBLAwQUAAAACAAAAI1dXyQ0nHYAAACbAAAANQAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMi1oYWRvb3AvbWFwcGVyLnB5LYyxCsMwDER3f4XQFEMxaceC/8RLoTYIUsVIytCG/HuttLfccdw9evVVDPStIbRVYCGuQOxFUnsS3wMMbVrlAmoP23Q4fSrkc5tETahPWBhj0r6QjWwYzxu1/wdyBrzNM/5wri7ENjXcnX0UuxbbvXF4PAbgC1BLAwQUAAAACAAAAI1dTYDmfdcAAABhAQAANgAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMi1oYWRvb3AvcmVkdWNlci5weU2PTWrEMAyF9z6F8MqmJsx6ICdpSkkap4g6tpHlGdJh7l7/pKVeGPGkT+8J9xiIIR1JbBR2QLbEIbgE2DufFHJcDiFWu0GKDlk59FZfBZSXkyUDHyF7NpDw28IItT1QYsKo5OSlHjomJ5a6UWQ5kz9h9KzaAt3rukULsQWCL3sYuM0u2xLH/0ZR+xxVW2lq7iHxir7AZXp0876sM1C4X+v3enk7g94wIaeS7gx5aWo1eTfgDSzVoFt14B/0MoL/0xpflKUpkWrkTT6K+XPiRydqVeee5d4fUEsDBBQAAAAIAAAAjV2hXDu+YQQAAHoKAAAyAAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9ydW4uc2iVVt9v21QUfvdfcXYXNQ1gO06ZJrI4EK0p7dqSaq1QRamqG/u68eL4Gvs6W9X1YRJDPDDYAzCJSfACQkJi4pEHYH9N2u2Jf4Fzr53fZUpbybk+5zufz3fuuT+uXzPTJDbbfmiysA9tmnS0hAnQWcoh8iPmUT/QqkAKp+uN1VZr52i9td2svr+LmAkDCA7r1OU8ghXjhlE+I1nMncbHjYmI0avE31ndBOsmIgPatklhudcVrBeB7oIpepHZ9xNf6B3XS4z9/K9ENOZ0OJAt2q5CAePQ8CDi8SiX262P1o5WN+4iH3pNh4feLGSr9eEEIuDHySxiZ2N1AhH57hxivdnY2d34pHm03di3b1iVGXdrZ2/XJvr+frXhCL/PdmLusCTh8W2ehsKuEK3Xdf0YCzSTNhmb8jQnLHlaRHOogPpcLIqNmY41Y8aDXkCgVmu21rSaLIF/nMZU+Dysa1CLYh6xWJzUayHtsTqW18VJTgOxtlszlanWp0HK6rL0VdO0KjeNMv5bVeu9crlcMzNvzRwRzZN2VCsYOI0G6pymVUW9z+PuZUw1cyZfqeF/9Mr8rq5X9pMchNxlajCfoecHDIWrRKV9IcmS16WCKl45eDOvRCzMG7Mo8B2laJrRWphiJLkjRKRT142xIWfIpiZ6ceqR6gVYK1dnlQkvQr1ydWo/chZhfnfhTpUtaY86VW50ameVZqJli+Iyt3IQ7ToMvvlt8PjRqxd/nn//x8W3P51/+fTih88HT58Mfn928fzF4O/v/v3rq9ePXg4eP3n18sfzr385f/br6+dfXPzzs3ZwAIVlUlBfgmMmZHKgy+cmO4FLm74Etg1kttkJHB5Ktmt4BACZNg/5h1Sgezzu4erUQx5uhILFVO13crXKwMxr4B5LoFJfsjS5l9rLJS0RPDpCxHIJTjUAxOFZ44IfyjNDgg4+ODwjt8Dl0PWDAPS95t1t9KFLMpku65thio6HD0HEKZPIkCHTfeqLoVE700RMIxh+DJr7G3vzGvJcw3CcJyypTN+2saLXSGkUM2ycYYz7hpiYUffE9miQME3q86W6U8swrMqZTHch2eVc80if78EoGS+hbg9jddwe5OGTJ5W9DZNagmM0gP4ZFLfkzAwlJLBslYowFXILRIeF+BWALHtVRfnaxveuzNjHRxIwZLQ0lRJ2CikoNJHtJCMmOwUfoGeHnTpqpx1RKoA68mg0RNLPEOY0JEhmAr3E6WYm7D7sXfxpB9zpSizP9kgFztYU3KMTx6xacUmHxixfc6bgPEjMwG/nBj0RKAareqyre4yB8QQ+RdX6KvRoFDM3dZjhxdg98gxTi8mWHw6mEfd428iGiW1lBFm2CMEdxIhO3snccgi6H8pa5LJ4KtSbI28LSRachUExOhEdHq6MaYpy/hXR2DlmLk5XU56kxZzXjGgs9LeK475J8BIgJyK7YcxbXd/DPSUFvOwwRzBXTdo8LLuitTarkAvBPcDpoPTJOKL9B1BLAwQUAAAACAAAAI1dNwr2PscLAAB4FgAANAAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMy1oYmFzZS9SRUFETUUubWTdWGtPW1cW/e5fcRRGSoqGdx7TikSiLVEyTZoImE7VKCoGPMEqYMY2bTNVJRsw2GBjhwAOYEhMeCWADQTwi4fUn9Lcc+69n+YvzNrnXBtDaabzdaTWwdfn7LPP2nuvvfatYLUN732+O5/aPQ6mT60bybA5lRIvV4yTRb2wpWWX+fKbfx+G8ZMeCorEJn7STlJi6zUPRfS5YTG9zX2HNtujX0diTMuOaVmfvvHq8ZXq6pra+qpue5fL1V/T0tz0+f3m6t6uj3DULxl8PNKyz82lF+bqjJncl6vx3wXLRDhkpCMidKwXhrScsuvs63L8eHZVYhOHGqNvxf64XPLPAee/sKKC/q2qbSg/dlx5yH4dmVReXq3y9Nvd35WdbrNVVppvw2LqQJ9PiVejlZXYagwdGaljI5VUCL33+XkwLuJRPhk2Z2M8Nadvriqc2BOHF1BMME+nvY8Zab94MSHiB2Z8TyGIHbBhhIf4/J54kQbEWvatXtjj+dX3vkE6nKcWcRN5rApMffX16hvsjkSTNTAtHzZO5nnwgIcDcOSvn3/B6m6QR5FpkcjTEYltMTOqFQ70dwW98BJmeSFvJNdpzcgsD6zgDyNdsI6WXtFP4TychHsU2kOfCG2IaNRma+xyeO3OHs8tW6NnoLfX7n56SwGujmC/ZFgd0wpHjTXFn222Kvboe6fH6fVUd3fgAo+vlH8DwI01JaO2Rjtzdt281OOwu/uqumpv1F67dKuxxn7rwpN5IIj04/OLZvIYGPOJl3xt3NgfFjOz5EhTv72z28EkauX+VFaW/1KGLALAo3H2qfOJ197R42A8hu/PkNg8OMKzQ/wwylNHFOnpbRFJ8fxzxJhnsxTmO5/fbmV86wUfXOf5ab4zqPAA2AgvJa5MFL4V54Esz0f1wrBeGMV2VVk4Qi1QiaBP7WjZCI+FWYvjidPVx/RUUo+NyIR4JFGrtssbVLvcTx5f6fZ6+z2f1NSc/6Wmw+X6rrrb29tzmvP6OII1XiygCq/7qUL5XBhwNkoD1U6epU7MeMocjWqHc8bShkCibr2GL009zk7QxNwwq6tnIhFE4EV8BTExUttaNs/q6XpJPFgRh1ExESJT6YzYGeSxCTGVoyVgm0Ez4TNW/TgQZSGm0iLsf+8Lg1j40XOkHvjkvS+inoBRxGaymKH0kEdnFCkp3OTDQSuWY2OA/RTw+aw5WIALuJZI7QNtHpyEa/iKrLdwhsOlUCmLqAucIdJTPLjNl4eNk1FRWEa8RTAD0zAENEA1+vCBDE5FhcyZsXVVfChd7XjcZtOOTrDHnJvSV8kFds/ZN/AjQ1Ub6Wl9Is2XhlBnYjZl+uaUbRgDORlHRzx3IF4lwT/sUXnxk5ESASBF6TrhwAcyocv1Q1+Py97lKabDIPhLP0qhBJpam7+98+B+M1gqb6y95hPjIDp+NE1c0vRVU+k3VmSWQXUdHlgXM9s8s6IdJdQOYrxkSjtZELtJkQghpDwWAdHgeX3dX+pgsO56bW0t07dC+gYq67X+BhyzS86czJqjRJelu5iFF0ZqmXm89r4ue4+rz8HMQAQOEyHthxE4FCP7xuX6wuHod7gpcPFXZhLBWkUASq1H4oTKxBFia1msJ6mEo29NUGAsyA99OI62/oYjqZeF/VouIHxrYiGJ50QvRRJQntANMyl+OCgj397e7um2OX7sd7m9RVCbmx623v2m+eb1q7Vnf3nwsK315qWqr7/+pKnT6/ze8dDt6nR4PC73Z66BPu/N+ku2S386DUxNh7NPRfQS67V7vA43weL20pk2G8BEblLhncTFi2N9Oc/uq0U8s8tTYRGM8eACeJGHZ4j6o6sq5fVCEEFQWYDiQLAIrNOIA+iy5JBMNU+lLMm+mCEwlyYSzi9r+UkRWkPsWPvv+e7pdvT0tMOSdrxAdbz7wtjbU6hrWaJA/uxIKyxTguVewjCVzMKiZVuFDteZ3jMyz6iIN5NkKrts+AKmL8QDMOIrC8UHvWBVfayRlbchBWZl5Yc6VWWlNK7Wd7oddq+DXZYrvu2xd1z+M/vpyyYgd/MWu9yLb181t7TeffBlKz1o+NnWP+A9u/qynQi0or62/npdfW0dPen95Hun4wcP/VmPjzpUy/+6rwEf9X98X8dTr0Puu3qt9g/urD93IllquHhfh6vj9/y8ho+rtIsE0n/x86fPHtz72/0vFbIlE+fwlQLrbDha25pa2loe/F1u/I3V1rYHDy/8kSBUJ0rbj0pnPr7wFNh42NJ8++7Xt+/ea2tukfbo4pd/RtU7rTJFZwCHagWflgvqhediMQH+QMdD0qJolPZCr5NspJ4vExHGhlW1SlldxUCm5tIwKo6/3oaQVKKT9WJXSXYy6aosXxlbZs5Flczjo3l9YpuKVmnVgN9IZcHW+vSsSKDXz5GYPFWAg2qXEqsi+E5mI3G3lKl5LT+i7x6D78XEJPqr4QujCmkwAHWmN/S1STARmh8ppJ0oz02Dk1HTEM6KpKih1H18o5bx3J45i8b6TPa8OT6WBJeJxEuesMYPcAOVdRXTNzdV3UtNzefRXueUTiGkJqVgCcaJqVb9UBm/vRP5kp/SE+OSMOlaxvEQehgRXwMhhq+Gz09fpXY5fg7ItEIEF4a2cbt+oE41vkJtSh5bgsYcjRBYSjNFpnlgSFJThG4bHhWJeQU9XSAfJneUCCsCfeZuMsFUNI39DOlZeTmgrBVmuD8htpbwhK4SfSvGpvnRDrPSk0KWn1JeM3tRnJWGNqSQlFwyNepocWrIEiay1wIvwqKIlIgvkQYNB3hsg1k8QbfKvTx9jCw/dT8fLrkP15RwYu1UCO1MzRDkxHEc4LNrdPzYK3RUEkWbq8gMrbBi+k94IALhRoY7njIoQHSv4ikg51IFWQk9SarQSC/xkw0RWCo1ZKnolZxSC41Mmh8Pi4MQj45R/YzMqn5JYmIkANWu+g+77+ht9brcDnnPcZKpSugHM9RFpbhX/YpukjuAfQhCEkyHb0hPQKtNrGEQU2uwF5qZlIf0kTRuAokThPhQcr+oWWl2hCcKecggZYqKZc2vHKC8y6wraUh9MoDSWD+V5dmIJWgS6yIdRRQwRpsLS0psk6qWsxt1TqnFFNhkLZSDpsVgoThF7IwKX6GoY6HQgRNkDzLPnJrFSLC0iJCx9rNU2c4sTb2QVA5B/CspSNOYnCHV8UhNVUqK2QiXsbFSPuM0CnXtVSZCVDYqT7RsyFoKoXnos7S67OBKquMMa7A6z1XXiKtARXJYQeqzj8mlkYg1j4fKic5M5sFg5KAaSfwf4//6UuRUeajVuMLpOotIrVchwRnW1nZPlm7wQFGdkXoj4ms4XRwE+fJOiRS4f5S4a2KER3fFdhY6k5IrsS6xJzJZjhgnMYIlfgDCYZbWEGMriCDJOrmazEn2poe5AyPzjrJRjvaETnCGLh9ZQtz5SlxNfLQyFlE0ZikhGIV0Fu+mMYmKiRVCKRAErRMjYBxOWFynHz3TCwk1rAAdRRxKNyo5rEpCvPYBtKICJQOx1Qt1qOnzEU0pHyjdVSaMvuWZHTVCUaJj/otuQ3jq6+Nq+LVmu9A4HwnTW5VW2v+HJmB6IfDIQlWKyQ9OS52emk5X3z+cTwbcdi8mQ7Wmyj3QV9Xr6nL0eD5Swx4ILJlT2KJC0JdjQTS609Yn741RjjJFFhSFZWJdHE6pdOQ700hs8SrL0zlKOFm+KqqU7YUjyiL50kiJBjmOWwWGI/jqoJoiFesTlwCy2ASs6YE1Oit+QKk9fyzhs16ulIb+4quVClyl/JUIrpJYV38yi8itfiLbFPpJsedYHeZMix2JWBW/kit/b0jVKFuMHOkHL36VJIHg/jnkI8Kr7lz+6kZVnALIqrvpbVCrcfCOL7/E6VTe6Lkor1N9CAxV05fylgET1fEpgerKnlDJy/5FKO9nFDOZk0G4pFim1MDOqbPyeykPEYmSIsMxZ4RNDDiE1Psdwx829l6r1Obzi/DSSO1iCH98paLsDdi5dzNVVVX/Z69Y/wNQSwMEFAAAAAgAAACNXTpLNsXPAAAAKgIAADcAAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDMtaGJhc2UvdmlzaXRzLmhiYXNlSy5KTSxJVVAvyyzOLInPSUxS11Go9nP0dVWwtVNQzwXywlyDgj39/YJBAsa1XAWlJaiq1RNzMpNTlY0MjMwMjQwMQSK5VmWZqeXFIKYRkDA0MDAgVZ8xkDAiXl9SZUkqWJ+JqQGROo3QbASZZIxdX1J+Ei53mgIJE5Cu9FSC7qx29vcJ9fWDhCzcCLTwLU5OzEOLjuAQx6CQIP9wsEYMU4ND/AOwSoKCEGIj2OxouJ2xWG0BmhEQ5OrmGeHm6RPiGgQ2D+Rx9Vqu1IrMEi4AUEsDBBQAAAAIAAAAjV1ptHejBg8AANIcAAA0AAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzA0LXNwYXJrL1JFQURNRS5tZN1ZW1NbV5Z+16/YJc+DxCBxs7vTLpMqT9tdScdJXHZ3qroIZR/QAVQtJLXOETbd6SphA5IAITnczM0gGzAmRoI4xkICUdU/paN9Lk/5C/OtvY+EcJzpqZmHqRonIJ199mXtdfnWtxaXWPvlHxOJu1El9mdmzu/WSlu1yilPTfKZslXIm4UlDBqpd2b6mFfH+PER38qIafv20g9mZc54tuZy9fxzMsdqpalaKWF+t9nr8fvb2rt8Q32KprbduXn9xuc3/cMBL475xzv86qmV5uznT+2dRTv/VkzG/x+YZsykrWLGSFfNyuPasdw2GA6oDy/OWnuNM63knvF2Wkz5Szz4V8y4RJ++9svNx05LAdk/J7+VQl7x6WpYi8QGQpEHTSK4XC0t9t6MMX9krhaMzWRLC9Zbj0/55DLtUBlnd27cYNbpayPznH87Y+Vn+NSuMZepna79dDJjFStG8hHThuIDAyGVBoQereI74/CRsXBQK83y/SVr6pGRqNjJLCZArWZluSGfVZ3jyXKtlMbGUu8/Jh6RTLzwDLcU0twelSa77O/yt/+YGPu9MqKwzg58uz2qD0XCrMvf0YlloUi/Eurp7GXWWQ7bkTTO7rPsEyUQiUSZtKKdyEmpIIOV/AFLjbU9YzdvTG/Yq5NmdQuvzEfHRmaDbx26XNcCqq4EQ9rHrmtafHhYiY1+LC1hLCZrlSP2j3esi8GTrrXVX7tcPtaj9PermubXtZFez/l3L70aUBU9HlM1f3S019P0IF7GVJgzpg6rYR0rHuq9nvdHYLRrbQ2hXNcUFgx0u0OqEgv7Au0ftXe4P77Wpnz8s/FOOf7BG/GJVO2swFef2fkqWW12g7+ctt6OG4vLdMHrUaV/SGXSEG2MnxwbiZcUOqXH/CQLSxuZAnTXrIKWluZFwpJyufG02Fgp/YWfLBhzs7ADL88j4ni2aExNyU1leNbKW/AavrVSK+0Z6ZewrnW2au5O861xMzfpuNX87gfdFD5sVpLyIJq5tmsnMwjt2ukZnZWbgRcY6WPpGsbSkZ1IG9OvjJmx2vEEn1kU/tijkeR+RVzIH4kN9nqGdD2qXW1re/9NWyDSr7WFFF3V9LZYIOCLxiKDMWV4OBge9A3GgwHVP6QPh85j1ZyGL03XA/+SHhuVRhSh+UuK/ukkhbj86SQt9EohCq065gFgAU+k4uTlESrQKXREehEqM1fGeeHYnl9u7MhzKVxValAqznh8gLOtwgE/XXDsNPHGfFOhwGrSr5HOWC93ePaJkU7Ya4mGomul5wgfOkhIAgHsxIp1lqxV1623i3IrWMJYPJBL/q8U3fleOF26xBAMDQzhkxnr4HFDKbiPnS/zctblkg7EbgXD8YcESzc+AyoxeB9rwiWBiVXztMB+f/2r6/c++fLzm8yYSfLcE0YLjM1j4C4ULEDIgXde2mE90jEBK7XSY/J3QNnE9gUkETrOSHWyT2787i7Z72wV0/jpHE9n5MY8NysjRuj3/v372pArKuXzDbMRNTzC/PTb5ZefbX3BcJvSrwdHoNmmmdFglAXDmq6EQswXY+9jkkt9GI3EdHb7T3dvX7/z2b3bf/rDJ19+0e3+t68+vfOHP16/de/mF1+JreWO7vp8OfvWl7/FlE9vd3d0/trfjv866ic3oSPO1OIhne7uCgQHBpgvziizdfqGBLq3YUu1X1cDNKN5Mi7tcslcICG7VtmGM/DMJkCfomrxgFfKUKcEBqQeyoiw+OKBnM9zGbw1Uouk75PNxiDP7hlPq+ZWWYIH6X96mwbX0k6GKOfMzTFaO5NGzrPyu8ZmiRePeeYN4kFY5BsmWQf7hnW2tzPjdR4hiQeZocibvsEcn8/HLvzGmBIK9qt47sLP5SvtYqwv0kcb4edKuxzpV2IKHjvw8xsaAaj8cv5paREuInXvCg4LE2mjmmsgFoELKPpQKNjHnPHbeHRejIrgrL8QMPTbSHigtfFVV+EiroA6gE1imuoJBcOq96qL4V9cU2OtDI6lxzV8Bv+qsm5G7/1aNBTUPe6vdbdXzIypEDTsLPAEw7pHrvK2MvGApV6vPEUJBDxKK+tzznBWKj3tvezfWR8+WvHQIR86el2ufkiLYz0N0T1ev6bqnyuarsY87jq1cIvR69HoF8qw6nH3RSJ/9tX15whJ/2iSxy0BKx70q2GlL6QG3K3MPaCENPUXZgZiwRE15h+KaDpNbYTCfz0dMRW4HghAAO29VV7Xg6A+dMEEHrpnN/3yMkVjWr9Uj9ZPG9+KDN5SR9SQx33zzp0v79SVrjyAYjCD1v8uGFI9ZHeP+xyIoBScHgmNqFCaot2Lx4IemAQ4fFuJ6UE9GAlr3Z1ytxE4bQD7YVf/sBL1CG/w+geCIdJzSBnuCygsepVFYRUyVnc3RYVcW1c02UnsQzt8pYTiqlZfqV1lng44EVZ7z7XW0F5MDcT71f8Y/Uwd9cBDWlk4PnxBRn9UjWlBTfc4q6Mxcix3tDEHKm7Ey6Cqf9G8/r1F5MLKoNq8Qo/cUPvig3d1zBiEsgJqfySg1teFcbHG1P5IHJvIF3oEqKs1vx2Rt/Y6N6LLONaKPKCJ4PnAQU/TbqEQoBEnYQ7yW3aPZxclRIF7G+t5fpB1KpymG1Cg0Y3D8CspAx7kF3Llut+3ilPl+YqGNTrzhOsTvWRCTxfi9VetrKP9crv3wkQpbzfrgUMRnLlbMRdg5oUDUXz1YaCzFVgmBwjMMNLR+hsM9IqNggMspIY9ACm/EhscEed1Xm3YXoRAJNo0A74B6R9CbDUM9cMS3e64PuD7iG6qPiCzdbu/DrtFhETi+tULfjQQibEwgh/SjAS1oO5AlhcIJC5z9Wdehy38D2JBXfUMuP9GS//+tf43uZa+0eq/03EXfNwfDzdcUeYv0BLrbNkovCXaW86CxvK5PTs5Y65tGPsvwMast++M9W2Xq8PPWlpuCHAgMiLZ1zn9dpCASWYIRlMrrTQXT0ROCivwDWOtTBVyaY+/2ybiUz7DyZTKmng5vpvzh5Kb4CyiiPs5PvkGO2BPItav8+RsgnMSncFukpeujNcqFT6Ft0XsIDeXPEXSGpSgqAGkAPItSI2QdotnDyAbX96l/NlJt5WsVdyxjlIMGR1sDwUqPJ2ky77AxgAMQdAk3jAjm7XODoxilvjszqMa2JKQFBs3oIVBDHPqyACFhjJFUpbH1Upldp/Qpm8UFNR7n+Q+WzcXlmU+t+cLVNCkViGIqKFrpYq1MwY6TcVvEwfGOmlDeyzDZycdvr0zZu6nm2k2XbaLLntXFtvitpIkOm2LlXHHENkiFfBr1OAwvyOW0YR74LaQoQSGy8dWHGY+OQHyj+pAsl1QFcgumTlNyD4hbrqxba5NswsARoUGDmWOQAG6ZMPhiMQQ+eUH61ZxwXr5wk7CmmWoWBqXvGJsRXqIJOYMKqeTDon0GJW8dfQGkATJUI6i/oPGoRS8pU33l8zXO7XS91TniEqVpw6salUyc2P6xJjd5qll4/s8mBiiBj4E01hF0Vy4TEqUrR2hQyfOGH9xYDydlS+M8SxfreIkAcPM3lmEmE4NdHzE89/xiQnhubvmyRzff4p9zdeva+UZTGNS2wySYwWvLkG2c/Qja2MmQBczHVhGYM+j8pZdEBE3VDlRwZTM0IlSoUtkH1nh4RV5kLA2aUd4E5HXSpkkESLVTlas59/Zrw7tRM5phQjXwDQKCtTIslgWI7i1DD4blqmmaM4OKYsK5MIMa4AR6e+K0B+CavWZVT02F2aEFutXQbTwiV378a5MJyhlqKfw6hB+LH0R5gBqkfnTrxo3ttefEyveeulU4fPHdLLszEnenkK6StvLOTuZNDbfCSWRjPBy8htGQLj6A5k9+8ROjOFl42JUgW4tQiLZlaIwFcgjFLEgg8Uh/ukiAd28ABYCXOmYsj3mcpmVZcGvyecvt19mkNJI5YifkEtOpPBsPx831jacq6NwFEWk1CMilBpilQzhRhfhaKIiyT7PPqWxX8uxemeqDH/5iHamI6m4pyR6BR5EqHIwyZpjulFkEzbPH9dPsF4+4sUNVK+4Z+0sb4wV6Yi1hFlJmZUNcs7yvNAU+S+frRizadaIhtys6O/t147TENpcLQFrSHenk3hlVvabsclRIor/nTHpswL6tozFfeogwKfK8xJB7KdHSGHwPmkDJBtjM0mV19gZn8jUKrPGszFwEZiY2AmulVmgyEsswf2Bm9CsVSg7LUJj9lt7fll4n3n6BGBqZHMoe23AYrIMexBgiV6hmU5hN2oDNmpwkk+kNdlHqlfs9ZkZ2RmUMWfmC1Zh673K1iniJQBbyyvG9IY5W+TPHxOEifrQSFdJuakD7ELeIQs/mUtlZQ6YE2mW0pHK/njnU4oE0YCslaZ4blxmOSkNMiruI9FEhhPeYjlfO7DeFXl1XLZPeCFtvZhoYMJ/s3uiRINOXd4GUqsD2++hsiIK2eaU/LKVQp3AHoJ582SR8jVUkFn633doZM8lNWnnj2V3xuWi/ETIP4XiulYl2gEcQrTBB3hqCT7OJ5cJE2Z3jZN5mbf44QI/SUg1kxGKWXiOzMiykQI/RAoAxsv4pHwpci15dXUa+d94O025SgAOtczSGbg6djMnXtJZMGOZ0oLQtNNcbXTr6q3VS7hKc9/T5apDtsOCJJegEKVyn4QQsESmfz5OfpKepg46knMuJQUlFxw/IlG2VvjUJuXM9by9/kz2C5a2+ZnsnX2oTy2dbmzFeIO861y8uUlLYSLdu4sR0xI4xScO2a+oE0EhQ1nLaUYIGdcBpshO1g/bQAD4Jtki+/S8ASIw5wI6ST0Sajol0TlLaHAminnBKxs5UdAZSi9k3XpiIMCSbdtGA9mxlnD+1WeIEavwPehGr+dSU0P8wx3zRgew2Xj/suMqE8H5X0XsuSr5Ka4nCMyY5Jb40qQDPDUy6JjgFOJT3hRnmYcVQqS5PTLu/rbD6U8S1IN3+qkb/0MDAxDXwVXTCC6HEsu8X+eeF+mPmX7FZxaluSQVMvcXzYXtOm0huiaRn0lq9PPWL11EZIiGKan3LP+UVskgYUt+0shZNB/F6FHK4S3HG+delS9QLYIUImUuzwMAaWHi5F9Y/P2mrs/n+3/4t7v/BFBLAwQUAAAACAAAAI1dFbaWPjEAAABZAAAANQAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNC1zcGFyay9hY2Nlc3MudHN2S8zJTE7lNDIw4DQ0MOBKyk8Cs42B7ESEjKkBV3JiUSKYYwlRZWJgAsRIioyQtIPYAFBLAwQUAAAACAAAAI1dms0huvMCAACIBQAANgAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNC1zcGFyay9mZWF0dXJlcy5weX1Uy27UMBTd5ysss3FEGs0MlMdIWZTXhlKqVmLTjpCT3EyteuzIdjIdqn4Aqy6QWBUEW2DBEonfoe1vcJ3HMFMEGWkS2+fc57kWs1IbR+zCBoXRM1JydyRFSkS7v4vL7mBhS26O+4N9v3isVREtPx2cuCDIoUAjxgKTQkE4Dgg+lQUTEeu4qyy+xRsgCfHnsS2lcIweOho2SAOuMqojMKEca1lhRJoFUsOw9cLznPGIpJ2PjskPBhNym6T4inAxbBfDSRBkGC26ZcvQWRhbcC+4dWAYlTrj8mA0oc3uVlnu8Bkwmmp9vFEAxmDAdkH6x4MYbWoSVyIGxVMJOY0ILbi08A9kbkQNJj7S1nnocHQ/HuBv+H94KlS+lecYgL3BCoO5cEdrLWA+z8T/hYRbYrO2PDbzhrf1dBtqkIw+3dt7udcXnc+xMIjw/GdCAvN9Z5RnGbqMna2xKOhdyxqwaNy+roxg2JKZULvcOOGEVjYZtdZqLkWO9tBqPOMla9QQxoWQvs6Sz9Kck3JMSuyKb1aSkNFg0HL7Qvs+NXa8hVdcVmB7ph0TNkQRITv8U7Vl9QzkVQaPFs9hwVAhEVHVbC3GuARjhXWsY5fGC4uWSwyWuA8jnoLbWeXfIHkJ8ymsMpx+Amk13XeImGKxcsh0Dj1PYWJLaKYrNNIeOO1QNqundZt12GXkk+m6peceaHEMIWcr1qSEzKeFmFvk8vzL5fn7q4tv118//frx9urD58vv59c/3119vFjNwA+az1ihrtoYcNF+eCn3uo8ar61/bpHjCFM9MPQtZHdwXu9FZDi4OwjXgG28CTlAQUmRYbUQe3cTUcjA+UpxYxRtDrqNjBuOO8PoIW5MGkOiIBIUw0sq5mZaN/5G42XvmxHQ5QoCtYHRn2DYoLD82ImEVq7YeOAzhblvW0IPFW0mRFduvKajQhuicPgxmlpY4borK8QbqElm/Jfq0EQ8N8IBK+ipp54dutOW6788+8y7W9N4XKmlFIPfUEsDBBQAAAAIAAAAjV18sqrSEQAAAA8AAAA7AAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzA0LXNwYXJrL3JlcXVpcmVtZW50cy50eHQrqCwuSCzKtrU10TPWM+ACAFBLAwQUAAAACAAAAI1d2pX25bMOAAC5GwAAOQAAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNS10ZW5zb3JmbG93L1JFQURNRS5tZM1ZWVMbSbZ+dv2KDPwiuS2hBdy2w3bExGwvdzo65s7cF11FU5gCK64QjCQMTMyDMIskhCTcZl/MYra2QcI2ZtMW0fNLbndlVemp/8J8J7MkZJqZuTNP19EtSpUnT+bZvrPoNvN0/phI/EGLxAaivwkPDDO9lNPP0/r5W3PuwEidmSsTZvqCV8f40R5ffc3PPpgbu3zykJfzihL4YWqW6efT+nnCfLcZdLjd7Z4OV2xQjf5P++9//Ytf/e7X7v4eJ/h/f4aPgH7+qr69VN9bqG99EsT47wYyYyZtFbNGumqWxvULyTYU6dFGPqdaO8SZVvKt8SkjSP40FPozKG7TX5en06kod+7U384Yc6fmasHYTN65g23WeMUsLfPyZj2ZN4p5iGlVTvjLCp/N/lSegcjst1G1J6RF4n9QBzXGCzNGatYqHOEqvPrWzBVBZRWneOodv6gZ3x7xYtlKnkBJ9fXlemmpPrdsFYs/Jl7Q4bzwGncTx7bo95df/5H53D6f2/NjYuzr0fizgQjzu70+bDJXT4zcrlUs8fwCtArx2H+SLplVfcWTlzjaeJMwoP7Ktjl9iu3m4SFUbxztGttFfrmHN0Z2g++8188z9eWsfp4zFo6NzTOoiqemjPljRXnUo8XVUDj2RHkUG+rvV6OjT6QijYWkXjpl358xP1yg8qi9sawoLhbo1dT4UFSLueOx50FH6zcnLUc1KD2q9UNteDkSDzquvxFk8agairgHR4OOxhOM9Ki9eSXlkcpCPY/bwpoajbh6PPc9/rYnj9rVJz973yHf3ygPn0zptQJ8tb5VhQp4boPvZ6xPE8bCMoknbc/a2ZVNWoWF2QTBT+WUJPipnBYmNA82OQwvPWepyGdnyOv3s1CrkS2Y70v8dQZ+wHdWzNIJXpqlCTLp/nfW1oG5cwk3wyreC94z0oQ8tQi78tkJuVqfrwkrviB7T+6al3u8sGIs5cytgn451XRXMLSqVdDr5yt8eovPvtMv0sLnAnFx5V7I5B6I9gUdz+LxwdjD9vbh4WH352vtfUOhHq1dvryKKjMDZ8g0Au92PDoq7SCi6Upj153amCsaM2NSOVZhyywsQvOITT59wKsFOB8JJaLIWDylKOuK97pbI62LWYVjXpk3TtM8P21tv7PONqzztzy/BI4QVTKF4uoreT6bM96/gOKks/PiBTTYpJShAEq9vMRnFvjyAZ/KwkLG0Y6B+Fo45vkXMMO/qS91KD7QE+rt/aca67jm2kbqpV46hG/WE5twnPrYK+AofR7NGVspMv72EvmLAF0ZreZRWr/MsS4f++si1FOrLxaMwy0ssC8YP1q0pkkOOLLX4+kS+v3OPMjwyzwQvL56CrzGjfTzHTiNsT5eTwqAmzgl7WVqBBvrW9CGdLX6+jbUaKQzUDJPlMENgGkeVfnagVVbrieBjO8lc+P1BCQgFKwtU5IQcvP8WwArwNYq2k5A5hf2tmpJbCRznGdBAwI4tHGwhWihjJI6hmebaxvASlv0sTzfrQjr3L7NeHKK7yRliEGHuQMrO8v+IxQZGmEj9++57nV8jqGMfzsjXZFALZ2iz5UJglww5Nl52IqnVnnp0lpeMTIbgHO+PW7fbW+MnKqQtt5Mst8Co/kZ0twZ6bW2Cg1JlEQmgZOK23V1dcWeKYPycFc/e65FnjM3fSpu+be9OxRpV5/GQ8/VuNZCORgaZKFILK6Gw8wVZdehskHZwEg6SVGszC5Prch8BNhnng6G+xCS5IvG9LSxloBhYVVra8bIboOIdV3jw1qzM9B7KBwnACfXkcLpFxtGflavrpLjlc6kZ5BPiiwDrNLPgVVZuJ44lgoE+KexeQ7XqW9dwjmaZpaZjFde6ZU1Yy3Nd/b5cZ5PfjQ/liQKwsma/Ala/lGGuXNHaBuPihoOPdVu+W91dHqU7oHuW75bnR6P8lSNqre8tx54pKrIbyZT8l7AX8oBAm0V5S8N9MeDeIWHVhBlfwGJy+Vin33i3QieA/67zBfEA4CYtLxUhFaadRIl52IeSsL71lg1UgvmcvUqXInbMHHz3WXeoDh/p751YddYKVFZANAu5yRzXp20cVOEsNg+CqcfjGo99p289p2aV2ndL1VNdqmtm/PL0k0oTWXncVckE8ExPBCLETfixCcP6uMHdtVw8dFYuEBFw88KtGk9KZlBRuCDUKSi8HRWFoz18QoWoHHmI6jZ/45U0ZL2KAYnx82TTZks9UqNMgEAVo37qfzpGgk8vMseeoNdTN7WthGE9AbBUa57sMyzJ7y6CPDAWpDYzuasxCQMLWmZuXrOkaUXT8lRZZ2WL5Jbzm1QZIBIbLNqs8A7yGldvuOzKePjPNELT6AT8ksUa0KlAkZ3jOKcVR3HRr30xtwcI3AUaQkakIVZfXsCFR+BkERPu06THn5D9WN7tgxUpTc6AHBQ48/CoW4W6h8ciMbZ1/iq2M+x0Vjj8So3MTXG4r2KQvvYY0HvAKFbjfY9D0AVoV4W1iLNV072hHmZFo5prK01yNqcSlR7OhDtiYFJIOqODYZDcUfbf8fbnKx3ACAFxBJ3c0c1teebuDaC1aF4r+t+m1MSh0MRLeZwBpURcEB2fzpAEBeJOwKBED6juIzzLpOPvqBT5q3gFXP7+OBd1hMfHdQeg4XtGk4Fzz1a91BfXyjS51ZjMS0a/yb2DGVDzBFwjNxljrZuNf70WRsC1OkMOpXbiKpLJBZkJFk1oKWQnYu1P8FTyzKJSSMR/ImAFgXVDpVkIgqv4piKhbHWICaLjkJK1PDsDmt4LbKyePQ+DCrDUgf/pUZDandYgw48bg9EE39wwR6tVwSdw/lQYfgnwlls6Vfj/UNhEmrYKZZukh0ZQw07sCKU4KDd0G3z+6hTbo1qsG+E3oNg6Kn2Tb+mRsQ27I/KfczFiFwJRULxkBrGJYTWHfJ2ToXsE4trg8JEaqRPc/g7Pfath0PwuWuFnMMpPBJPkob+PVfDQxo4S57idR9JCyJ3n73XIYiaUsNtxamPHzPPFaPBKPlPm5ASxh6R8mJT42G08dDW4AuyPndkqH9w1OF0R9XnWthha2eYtBnqi3wTG+p2wC4+2LIPAociN6ghog3/zK1h/rsoO4RBY3Berbnryo7YRzIFPARcTsUWgLi2UTAIneO2rif4Kk7Gl2Et1PcsTgTD12+OVXES1sRfpyI9Qu5ljxosZXR5mBrpYWp3zCGv52JfOkHj9nQ2E6Us+Zp9pKwPzbUMumZjflVRvG5mbF6g+kIKFAGSRqQQuheoc2GjFGg4yt2JEHmA/33uB4THqXX0XDJlUT5ZJSC2wVF8JZqLj5RPWjIMIo51OYjZ9x8QTA/EJxh+/4HQws9+SKfYvXvuzk6/n4oWxef+u22E7AZQ6SMnUPcggF7UyFV5Fl2b7DUyzH5IfctGCSNE40ALqLhH/vdTAgQ4lo6q7y1YlQKSqikJAi5/h/uB34/s67rnd/s6KJvY3UiyQjm3NlnfKiFBCCdnooGhe1kz43z1hE9NysRBUvjdoqCoFERbdLNTdjHjQ8062ZBXNPdL6KsoDYmylQSaWqa8ZlfCskaD6lHem6WX6CEprYlBhX6eoRoRsuCmuRJlRdFnUXIXKpNoSKULGqXSpSwihBCy5kNtIQp/MXR4/4IeQGtPH14oHRBm7RCvGFCCgYa6DeEG0BwLeN0PvvzyHiDS7fH6RE6XSqNFCOvxeO97hZUId5mPgRF8yg9HlthLpYQoTPTyJmpH1oUqyh/som5ETEiIzz33gwde4pzbtWovbf9GE/AlifapYL64gH300q70A2kQOSZqbQSMdAJ1q7l1qJdO64lZvZKlmmJ2ptGYGPOTxkTemLvg63n0l3oN/eUbdCjT0yImTlB78FxGFhtBxi9Orf0XvLjBBDwxY+HIOkjQtQvf8cI4/ITqEOk/qCWmd+tzyxQiaFxR2gv9GWPbfCcLbci+zswl6fCdfTLL2gFV12I8hVZNniRGFHvGTNHKbpFK0T5AP7lj9pX6Fe2ZTCHKZQmOWhDyNYdHto9+O9M8iTTXDI6vBiIQYPHUHkUJr5GHUddeq8CbiJU8Pj8LeazKodg41P/1KJOTEVJ1aZc6fVmCCepmuCA+GiO00qlePhfTBn48Jed4kNsOUrTFzYb4syL7C+YlpyAf3n5tV6rdITXWRKEGj2sJFxuJrEs24li+KUMFgOhEFURY2v5PgSD6bKElWFtOGkhv4gpiKDQhJwV2ZT2bI+u+SZDrZTZQfUojyWJfNsSySyY5RKECx7Q5fMrIIRKVyMlL2XbLHpkEHKvxSfIbOVlA/2GsvTXWd+05lWzMtl6jq5U9hxyEyMYXUIwi+B+OQezGtR1NrJPGaQF7IjaT5NnF//vASWxtHRD9K7MX2eKlpqhvEvMHNCGTKeiQhqY7l3qVlCZbZQAe9WQIFYLIBSN3YJTnaHUqy9/P83JCtolN2JONB8FeqdIcV5ilV8brtSaIk/NWM3wPcJKxivMSeigy01kyK5rOyX06CxBwmeerVaFhe4TZHKg1Bpi3SZSfTRwlkjQrS9td7f6HPEJOagrj1Nzm9+xeUbQbIj/JLgignlok3Jre1MsrsmPSSwn9ItXSmdw0ERY64WMrcAZKoEL81iEpTyXNdNJu0kQbSYCA9N1o1WjWcrLNy/Oyifo7bRpV5aI7o9tVtputWTMv6KWsbNyaDaeVaDRoZx9skITl1w6A0bK3lLBOKCow9saOrAXKA3z1NQFh4YO1/ybouN0yer55Nt2c77Ua8GoSqihmaVm2mfJEMoL4tYRgYHqTj+XNSoF5Jfa3bETWnoESW5t9gmBBLnFEgjUTKY+hFrFOM3z2JaCFH7/8qbzxb1py7dovHtLF6Vcf+Fc5r58f0a2RJGAHcbcGkNqzivwC+VUD8VphUPygQYBNHun766LvC/8X3sf3qZwSpQlPndJ4WxSa9aUUT5TJTCKkqLiYP27+3mHnJcg7XRNulGpVr4TP1vGihE9perzk06v/xNbXh7Uul+v/+49bfwNQSwMEFAAAAAgAAACNXTjg59UiAAAAIAAAADwAAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDUtdGVuc29yZmxvdy9mZWF0dXJlcy50c3ZLzMlMTuU05jQxNeBKyk/iNOI0NTDgSk4sSuQ05LQ04AIAUEsDBBQAAAAIAAAAjV2Up86QGQAAABcAAABAAAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzA1LXRlbnNvcmZsb3cvcmVxdWlyZW1lbnRzLnR4dCtJzSvOL0rLyS/XTS4otbU10jMy0jPgAgBQSwMEFAAAAAgAAACNXS6eCNWzAgAAbAQAADgAAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDUtdGVuc29yZmxvdy90cmFpbi5weW1TTW/TQBC9+1eMzMULiXFSVaCI9MqVA+ISomoTr52VnLXZXefjVqqqBBSJEwrlAEUCIYHaIi5UFSo/ps1HT/wFxrtJKkF9sGd235uZNzOOZNqFjOpOwlvAu1kqNTxC11naaqhWpmZCpTJK0j5QBTpynIIHdYP3EOhTGfcalSbwCBIm1kcEtqACLFEM3IhRnUumfK16LnEka6cyVBikIX2VJVx77lPtEohSCRK4MLX5ktFwW7MB3uY6Kt93iQUnXDDlkaYzwAg68tupUJoK7TUaHN8SiyElsGa1SeAuVIKgeR18mb5ZglAPM1bHEKiP6o0qcdAOWSuPYy5inyrFpN5WHZphwoY3KIHntqhud9wSVAlpEucWXJ6eXZ7tX30dz48nf36NZ+OX058/5h8+L77sTUcHs/d7VzuHs8MX86Pzi53d2cnrxcfx/N3e5emn6WgyHe1PR99mb08Wx7+vJsezN98vdp7PD86nR5PFq13j7jpDVFn1A7gNg0atBDVs9R1rVmpNp2978IRKTlsJwx4EfoDSzAcLDBmOJVXYr5oD+GSShZbSpbqbJ4WoPjFXN2lnz3KaeHhjmuAVbOzt2h8SS5UM5yuKcwTkbbbdZVQYGvKl5UEZCrjDBdecJliE6bpnqyNOMR+lWWZGREXMvI3NYFl1n+POYbiHkoacCf24SE7MRqJlMcXTo0nOMLKNaY7jQi2C/HjJ9QxorRrX1mSt1yG4DpTJYn9coxKHPbB6kbQyhivDXcVFWOyLvJsNPeJL2mOJt+xOv+gmj8W2ylsezqWKs4xRMBc3tEGw/n9rjeMvwYYdqMLlZWvW9RyRV2hqIDJA2FJAEdUtfgbTc6y2vIWuyYxOn/G4owtA/9/K8dZkwjvzJY7dCMuFB6uQ9u8KgIoQaEt5trwy3COI8YNN5y9QSwMEFAAAAAgAAACNXfvqBWppBAAA1AsAACoAAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvaW5kZXgubWTFVk1P21gU3edXWGIDixdDAE01u1aUdtMNdIdYOLaTWHXijO0IdcQiUD4SSAAVCgxEUFq+iprQaaFJcApS/wp+z86KvzDXfg5JIKUMourGkt+5791zz7nvo43BqSlceoUr8zi/isf3zdIcSZer0/N2YcsqrDDfiwyZSZLcIQCmYeCZLXxYtib3fL4hvL6BU5/M0mL13Wp1d7m6dTzc7vezA48f9j177I8KHefJ5PcifIaqK3mcLdrTB+R4drj9r4T0twP7fCSTpovjhSxZyFlH7y4qGWu8jIu75O28fbaOJ3cgHT5ZIotZ81vuPDmO578AZK0f2aen9t6EnXl1nhzDhVWyXCbpWTyVgV/LOCIz287I8jTZek9Sy3huE+/N2oUTGIFFfL62Nmaoswu42YcGWdnBZyuAmMZX/DpDNnfI5oJZOjBPTqy1CTw3hec/Ay+8MFHNJe3dMdNImuUUkMWVN8PtnV0oqgiirDUU7vONeqpBbrI7js+OmVEGz+wDxepBxj4cg1/7eIIs/8OMQixCiGn6wtjQE0UJyyJDeVlfDMvYvKiknvQPAhcP65fgM/hS08XoRSXdkkubLHJqDAmdf3R2dcDyQ3hsDfxqHaurLxsivSQDogZL8JHh9oiux7U/WVb1RvxhN4KNJ4Iaq0dERP9RCGghzaXFdjQV80gK61xQFn9GtfvWVLvvQDXosUAcEiRNV6VgQhcFpOmKyoVrzFFIUWFITfB6QgVU4HSOrbe0oPCan5eVhOAt7eeVaD1vS/gysQuzGh8Ro0BB1KRwzNGJdmUAln/KCYoSZ6ylfeZpX/8gA3uTdil4bxc+MM+4+IAoJHhoj0waokiqSP6dJkkDxAqgiDv7vvvxMmfLHA3mBZrNaxFbMy9wB/OiXFx1aSBNisZlKSR55qC4qvCipkmxMFJiSOZU8JKXE2CmqjU4R9n4uTgH+vsVNVxPeA3yjKKmURTVCfCyJMb0H40jXlFF9lK15wloL4mT/RE9Knu74qGbiKFu/0zWnlvLSiOvFeOc5V03FXuDRs7cwG8Sim6LbmdbPOI00dkV9lamulSAk9o+27CMvFnaxtsfnLtjad9Kp0juI0DmWYHk3+N0Fg5x8uYTTlZAtW4UCcIa9703akY6/FplabCxt9nG66E1F2mgi7Zu1isIG1SUF1dE6wHRBuOc+sIRDVQyjW/OfZ85obc7PTmsdBmfjuHyV7yddcPy1ZUjy1gkGzkg2IM0Z4FfpJhLrlWWS8UeXL23rodSxWqBLtpSsasIbVqZ00VNZ1VBcE6QsMpFo84REk5Igti4WXGlTJJ7l88laCmSLVTXp+BSHujro/fvTWUEbltG4NeVQbuiF7riuRjTFLVfVkYY05gzS2l48HjtsDbhdUR+13niFT9bmzt48iPUDLR7ke7ODMHM++4JXHkLD0/Qk5KjkrZO2KDrlbfCD+Jr4tLoekiztCMjI/5mjHUFZOmg1wl17W7Dr+d/8eu5Gz8ODk1BCoUchv8BUEsDBBQAAAAIAAAAjV20rN7Ezg0AAB0dAAApAAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlL3F1aXoubWSlWVtPW1cWfudXHDUvJAoJlyTtjNJIqdLLS/uQVCONoki4wUnQkJABorTzZC7GF2xsgrnaYGwMGAi2aRywfXyR+ld69j7nPOUvzLf2OjaGknSGShEKZl/W5fvW+tb2JU34p0VpUlQj4mBZTGSN0qwMlG1fxMqlzNyS9tuxZvn25PuZjo6HIr4u/AWjNG+nl+3tRTv1/lHntWvX73999973X197PnD5d4/nt2P8eChDASsfloG6qU8a5Y1HnYMvBtw/05KODuH14yDzIPahGhLTYXG4IKoeuVES+fLvnglrsmbtbNq+oJhNmtFpEZ2lZepiLBCVmChErOAEPpSxsgjCXo9R2rPq88K7Jf2Lci1l6Ef4q52egtGifCQ3PTK5Zerzcj2B8zs6bru0wYEvP/v3q8H/dHX3fHbn9nXXnY6OS5e0h909sN3K63JpSzSW5KIPR4k3IWyXyShuMSoVc3VKzE6LyK9kVXTKTnis7XFD9xhlv1lMi+rCo87unq7nwwPuodG2wHR0XLnSc+UKHy8ii1qP9u1XGt9AR+bW7RWvmPaKXFkukflGSYeX5kQZ94u1JZkIi2BKrGRxpxhf5Qs/VJPwZsA95hocGr3TcXv01fPnrpFf7rRH9Pb15qdkwsNvh4efDrmbF7/TTT35oer/9psHuNL52zeD+PHgl9Ex9/MP1cC57lwacrtGXnQNdH/e3XNZeeXshSsaDtOsXAVXyEjEahSMyrS9lhbROZHZOXH4NOiQl5bDJnCHvHsn5UJBhnOUaE6E32eUKjgE4aDgtwclkRWZVREpyEQFvxqNNTo2kJeJt3JtizCTL8sFr73KAOAUADgy995JtYq5yKWl/9jczxNCo3Mti6zZY6ynCzd8Vn6aMqLONmphs5ZjFJvxopzdMvRZM16iC9usM6obgKfjhEqxskIGg8KbtSez7X8x9YgZOzy5ufZWROaM6qrt2ZD+qDl/ZKf9RBIVX9sXQiitXB1UFYVpjhffBha3IugEFBGveghZ9R3bF2aOi+i6iEaVOQ/NWFZ4j43avKHrMNzeC1n58fPTPzbyi5N84O96C4AAWC9jHJRQOTBrcygSTBgz4EfMFG1CiLeV20Wo7AkdC4APo94wKqg8+wANrUEIYbB/3/JMWitzYn7PKGXAQFMvisr2xYH/1eDTMddPQ+4/g3Ufwxo1SOzMtHY1cR0McmStVNbMVIBKM+sxFyO/e8ZlIiAqEQJ4ZhW2yuUNUZiihKVCdiyHBcJ/giJEwV4qSv874T1EUERuFYgS4QVkrhUsjhFvp8P9uwiT1Vg39QMrNCniRQazSqGhb3EwzeqiiBzDLt5H8QRDoigqHoYZrDBKM2J6BUWTA2v7fHZ8mi0i8xv7pneHaNlYMxdWnOAro5grqIlWPi0ieVwqQhUkyygFxVyW3Eq8xX9wCBvTDvmWw2pHy0k2U0y/Qwg4suRzY05436FGUfhmtogu4QWrMGl73oj0unNUrA7PmtHxiEAYF1Lxj8OcA/aPSuryvKiliUCTB2DVhfHedwbvpzpJ76lO0gv0fOcaGB5+qeEi7bt7qIogBJcbcjm3q33vennfPfDqMepxKIBVKD7y0Cc9Oqzo7Xqmdp/pIX0KlsgsdwAR2UMsRHBD1N6YlW32BBEEtWViTzS86KbyyG+vZBA7yuDkgb2URbCcerI6JWcWpTd9AUK1jD/X2DYq9TKV2pxdzqP6iMwUqhKQamZnZDYl1meQFizSUMm4m6P4yXCafC3B6iIhxFOFIYS+1LRcP0LqtQfPXj15Ambay0dUzYNBqr9RwgM5p7BEsdGnsMu5n2+W+Qg+hT4wY0kKxYk+QE9EQbVyDXspR4FkvOcj8q3zIZnnq2j9nQzwq1rP5X7VwcJU2lQL4iXUDu9qvMrKFURtAaXcSu/bnnFTX7GKSau4iQXEt7b8EV3rS9A7QALuhBPMbiV00P8oicysSB75NWoNViftZ5gzb0m1BRpyxost5IaKBU4S2xPw1GpEoe6Ed9zKlcShB21IRP2IBl0eySOy3EfAKGqG46u8BnFpmvNR/pwDhiZ/ev/QL24obDAryJ082D7OytPQN82NcaOcJCRH85B61Lxq00YtYZRWEQ20XPMgIOpe6/2UrESdruH1m4kZ1S/QLKaUFvy/sX33pevxM7fG/P0zfN9gfDtkl5GoUY+TdXqbyElWzJSHzUHwVDHg7LP8YQUAB/559/4PGvdrlDCznmHXkBcUPjQ+9h0LndtOSOUch4WpUItdDOfanLm/ggojMrvUuTjWKI3+gipLBIlMAgTjwyF8NDYj9s7KH7diC1nSdh3nnHsPn0h5A0yi/hZxSHuDj4pYdF98vXkfwKzukrNv7OUkCMZZ47vY05bsM6sVElPNNRwwynV4AQF1GK68FXU/ShmtnA6z6KeSoXKg2BkwD3WyLL3MgwTztZWVi0H6xqdaQt+pltBHKPnKNeqmjuD0LHRR1cvRYJEeFeas02aTW0YjJw82QUEuZah+sKWv69lPOONMX7ipMEhFhVtpcEMubKLL0+Zqe7+gioHew61RxotizWelUpQ8lUsRLtKHmbBcm/gLxCEvz7O1jTY3HdqogKAliMjSic4ivkfmTs0JuRpJJ053ZZ4AUCq1d1agQlQWxOEEw4Y1F42hHJAD1LoSSTN9ytR91IBV3Ek/qwUsppT2JlRo991PB4dfOFzkqWFmyzmrlkYN1fpHB8fcN3ov9Xb33urqxr+efgJtyAcRw5zj4GOCZZnEN7LEtfJbWEDTTrNLkUcgDGgar5AM2qjCa1BLJpKgCXxXRqDhg1Mfk0BIi8gU1UCilI/KtqOFElmZ2BeFOvUkdo6Ir8RDO1RIYwZJYyLy+Fy+HweTufByiFrCj4C0Pc5dA2oX9ZZda+ukHyXUH4HR5NPNT/Hpxik+3QB8Hrx0jfyL+EQKVa8RXEIV7h8sqEzUwvq4MjGslpGUYBNhx42uUTrgDJlusfZXevlkRCx5ZXEJ8YBeUfN5k1IJuht9GoJaApJKPCA1RCPIlfoSTzBmdR4gvTillKPnWdyi1BfNWZxjQpRqkocDIqoLcn6Wsl6JUWIi+dYgw3EzKhlUkGYud4ApqxGHu1xeGaBUupQug9DHAnRlOR9GNWde8UU8b2DIRMyhTugujmWgzJEn5HoCcmZXhtDgvSLE8wuV5eZCDje4oyZcpbqUgKKz0Qg4yh6dwUkFPxRwdJZqQjwzcGLYKFvBlWyBsFKHsy0seFqGWI0V4IhhwrGhFwQ0s8IcHMI5PMg0l0PPQV9bniWaciDv/Yvm5rgZX6aGo3vZeXKI4BFz0lD3Y9gVuQQ8a4cjFX8FEiDBjnkchh15rYZPxo7MePDTlPojMJhSX5wzpX/OUzoO1jMss8Txr6YeobKxVWtHt9VYRtOlmugvONOFAgatKSfp84aX2kZ83XnLaIaMleIF8C6qZenZaUHXGQfjgJ///r17/CL1KRI44wbWEgWYNxriTJVVoZyRSqM4dK7SS84oQs9wZTu20rrSwZGCO6NcTkKU7zASnWyqEZVn2BYZZCBs7Wyjg8mAh14Im6wwSmmROXTaGkbgSN72rCINRn3Ner/IR9HbzGKBtzjjyIoIeUV0X+uB0Zgrx/vUO5vyUCVD6x8ZGLj2ZHBozD3SOeR6/tOAS/v579rP2h2aTDRnmFgsOLuoAuTL+B0/rcMU9Bb10f7Hw69ejHVifct6BgjFqBEj9dbberc6ztIcomDr7B0acj9WuxntorSNHfbuIWLiFBHGM5hSqDFZyA60M3RszDmQN5E8P6KdNeiiuD87bZxqJTdPtZKbQMyP7hejwyPfDA2/hrqdhVykCYJ7yOqU00YOyCviSnJLeN8CnjDgZteY2vkEO880ki9OGklFu6VRWSVOnNBL63/Ye1Xre4QkvUEaH/Zd1XrpFx7s9E0rlXVUKlXBA1Of5NH4QrzaUMXSz34ykc63vY1NzjuYmd0Q+Wk+ghqLqtLmTth5YDzUMb6fPHotFMAxZM3c2eUXMqtWZJ3jlOta2gwekeTwVUR0iv9qLzQg+4lvykNMsqSClmfNVM6o0LROr/y1Ig606nVVOlfpeTW6b5QDTVySio6GW0njHMr3OdJZKoFQUpj1sQyswV9hQmvYZqMoUa2c0BGVkL18xI5zLTBrOVJ0bas5aaoxTZrFDUazoYdV0luqTQ0kzgoVCE6ynN0144ty4xiSH+4BBmwpuZreBxVQeyg6am7BYXKhiFrlfN2xdKQUGD0kcs6bZs1yTK38QTM6H+XPRyDQJNHZJ68rV/7GI/vhBOIm03kkDfFoIVquTaKCoW3IX1OkJSPL6JKAq1NC+n8YfuFGicGQpmZ1mnIu+l3GCWH/FyQ7Y3oby2WM2j7n1nlyQOB8eyhZok6SSD20E+lgrqpIY0+ufTviGhh0vxj70fUSfnAnkEfwM0jpOk5apT34jBMVY526b69GECMKma8iw0n0ACV1plorOY5UGaoUL/pKA5IGjfQgAx1JpToy0XoH0jNa/2vtSw3W/MM1MkgDU2ffte7L/ay72Ca0FygLFFrna7z+oeHRUWx6rV3RXlNJbVbZMThy7anjVSetuqq9bnUN7ZYzalfyVKib6WbDHYz3Nccjx7UzJmQWW3GAPCLF44lZU4fmNubNJY4YxUq9R9EavoMrIPFLIYYMbqzQNy/5KhWd8QKEinkQwKBix4+4CnCl/EtoPzPN/xdQSwECFAMUAAAACAAAAI1dwV+t3LMIAADhDgAAIgAAAAAAAAAAAAAApIEAAAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL1JFQURNRS5tZFBLAQIUAxQAAAAIAAAAjV1Y7SLPgQ8AAPEeAAA1AAAAAAAAAAAAAACkgfMIAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDEtbW9kZWxzL1JFQURNRS5tZFBLAQIUAxQAAAAIAAAAjV1eQqa+RgIAABQFAAA1AAAAAAAAAAAAAACkgccYAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDEtbW9kZWxzL21vZGVscy5weVBLAQIUAxQAAAAIAAAAjV0dviFKhxMAAGwqAAA1AAAAAAAAAAAAAACkgWAbAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDItaGFkb29wL1JFQURNRS5tZFBLAQIUAxQAAAAIAAAAjV0VtpY+MQAAAFkAAAA2AAAAAAAAAAAAAACkgTovAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDItaGFkb29wL2FjY2Vzcy50c3ZQSwECFAMUAAAACAAAAI1dOODn1SIAAAAgAAAAOAAAAAAAAAAAAAAApIG/LwAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9leHBlY3RlZC50c3ZQSwECFAMUAAAACAAAAI1dXyQ0nHYAAACbAAAANQAAAAAAAAAAAAAApIE3MAAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9tYXBwZXIucHlQSwECFAMUAAAACAAAAI1dTYDmfdcAAABhAQAANgAAAAAAAAAAAAAApIEAMQAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAyLWhhZG9vcC9yZWR1Y2VyLnB5UEsBAhQDFAAAAAgAAACNXaFcO75hBAAAegoAADIAAAAAAAAAAAAAAKSBKzIAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMi1oYWRvb3AvcnVuLnNoUEsBAhQDFAAAAAgAAACNXTcK9j7HCwAAeBYAADQAAAAAAAAAAAAAAKSB3DYAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wMy1oYmFzZS9SRUFETUUubWRQSwECFAMUAAAACAAAAI1dOks2xc8AAAAqAgAANwAAAAAAAAAAAAAApIH1QgAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzAzLWhiYXNlL3Zpc2l0cy5oYmFzZVBLAQIUAxQAAAAIAAAAjV1ptHejBg8AANIcAAA0AAAAAAAAAAAAAACkgRlEAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDQtc3BhcmsvUkVBRE1FLm1kUEsBAhQDFAAAAAgAAACNXRW2lj4xAAAAWQAAADUAAAAAAAAAAAAAAKSBcVMAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNC1zcGFyay9hY2Nlc3MudHN2UEsBAhQDFAAAAAgAAACNXZrNIbrzAgAAiAUAADYAAAAAAAAAAAAAAKSB9VMAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNC1zcGFyay9mZWF0dXJlcy5weVBLAQIUAxQAAAAIAAAAjV18sqrSEQAAAA8AAAA7AAAAAAAAAAAAAACkgTxXAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDQtc3BhcmsvcmVxdWlyZW1lbnRzLnR4dFBLAQIUAxQAAAAIAAAAjV3alfblsw4AALkbAAA5AAAAAAAAAAAAAACkgaZXAABiaWdkYXRhLWNvbXB1dGUtcHJhY3RpY2UvcHJhY3RpY2UvMDUtdGVuc29yZmxvdy9SRUFETUUubWRQSwECFAMUAAAACAAAAI1dOODn1SIAAAAgAAAAPAAAAAAAAAAAAAAApIGwZgAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzA1LXRlbnNvcmZsb3cvZmVhdHVyZXMudHN2UEsBAhQDFAAAAAgAAACNXZSnzpAZAAAAFwAAAEAAAAAAAAAAAAAAAKSBLGcAAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS8wNS10ZW5zb3JmbG93L3JlcXVpcmVtZW50cy50eHRQSwECFAMUAAAACAAAAI1dLp4I1bMCAABsBAAAOAAAAAAAAAAAAAAApIGjZwAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlLzA1LXRlbnNvcmZsb3cvdHJhaW4ucHlQSwECFAMUAAAACAAAAI1d++oFamkEAADUCwAAKgAAAAAAAAAAAAAApIGsagAAYmlnZGF0YS1jb21wdXRlLXByYWN0aWNlL3ByYWN0aWNlL2luZGV4Lm1kUEsBAhQDFAAAAAgAAACNXbSs3sTODQAAHR0AACkAAAAAAAAAAAAAAKSBXW8AAGJpZ2RhdGEtY29tcHV0ZS1wcmFjdGljZS9wcmFjdGljZS9xdWl6Lm1kUEsFBgAAAAAVABUAFwgAAHJ9AAAAAA==","chap":["1501","1502","1503","1504","1505"],"skills":["d0701","d0703","d0702","d0704","d0705","d0801","d0802","d0803","d0804"],"quick":{"id":"1501","tools":"Python 3","command":"\u003ccode\u003epython models.py\u003c/code\u003e","result":"预测跨块位置和两次截点读数，再核对计算结果。"},"after":["12","17"]}},"chapters":{"1501":{"id":"1501","topic":"15","folder":"01-models","files":{"models.py":"from collections import defaultdict\n\ndef blocks(offset, length, chunk=64 * 1024 * 1024):\n    if offset \u003c 0 or length \u003c 0 or chunk \u003c= 0:\n        raise ValueError(\"invalid range\")\n    while length:\n        slot, pos = divmod(offset, chunk)\n        n = min(length, chunk - pos)\n        yield slot, pos, n\n        offset += n\n        length -= n\n\npieces = list(blocks(6, 7, chunk=8))\nprint(\"read\", pieces)\nassert pieces == [(0,6,2), (1,0,5)] and list(blocks(8,0,8)) == []\nassert list(blocks(7,1,8)) == [(0,7,1)]\n\ncells = defaultdict(dict)\ndef put(row, column, ts, value):\n    cells[row, column][ts] = value\n\ndef snapshot(lo, hi, column, as_of):\n    for (row, col), history in sorted(cells.items()):\n        if lo \u003c= row \u003c hi and col == column:\n            valid = [t for t in history if t \u003c= as_of]\n            if valid:\n                ts = max(valid)\n                yield row, ts, history[ts]\n\nput(\"alice#20261201\",\"m:views\",1000,2)\nput(\"alice#20261201\",\"m:views\",2000,3)\nput(\"alice#20261201\",\"m:bytes\",2000,450)\nput(\"alice#20261202\",\"m:views\",3000,1)\nput(\"bob#20261201\",\"m:views\",4000,5)\nfor cutoff in [1500, 4000]:\n    result = list(snapshot(\"alice#20261201\",\"alice#20261203\",\"m:views\",cutoff))\n    print(\"at\", cutoff, result)\n    assert [x[2] for x in result] == ([2] if cutoff == 1500 else [3,1])\n"},"ids":["d0701","d0703"],"no":"01","title":"读日志文件和查某个人的历史，各需要什么索引","goal":"能由字节范围计算要读的块，按行键与时间戳定位单元，说明故障后哪些结果需要重新验证。","quality":"原理推演","proof":"依据 Google 的 GFS 与 Bigtable 论文。Python 小模型已运行，未运行 Google 内部系统，未连接托管 Bigtable","url":"https://github.com/BuiltByChance/bigdata-compute-practice/blob/main/practice/01-models/README.md","body":"\u003ch2\u003e任务一，读文件的一个区间\u003c/h2\u003e\n\u003cdiv class=\"point-slot\" data-keys=\"d0701\"\u003e\u003c/div\u003e\n\u003cp\u003e一天的访问日志很大，分析任务按区间顺序扫描。原始 GFS 设计面向大文件、顺序读和追加等负载。应用通过文件名和块序号向 master 查询块句柄与副本位置，客户端缓存元信息，再直接向对应 chunkserver 请求数据。master 负责名字空间与元数据管理，大块内容无需每次经过它。\u003c/p\u003e\n\u003cp\u003e原论文选用 64 MiB 的固定块大小。手算时缩成 8 字节一块，读取从偏移 6 起的 7 字节。范围记作 \u003ccode\u003e[6,13)\u003c/code\u003e。用 \u003ccode\u003edivmod(6,8)\u003c/code\u003e 得到块 0、块内偏移 6。先读 2 字节，剩下 5 字节从块 1 偏移 0 开始。若只读 \u003ccode\u003e[7,8)\u003c/code\u003e，就不该多请求下一块。\u003c/p\u003e\n\u003cdiv class=\"table-scroll\" tabindex=\"0\"\u003e\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003e出现的情况\u003c/th\u003e\n\u003cth\u003e下一步该决定什么\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e一个副本不可达\u003c/td\u003e\n\u003ctd\u003e尝试其他有效副本，必要时刷新位置，系统可恢复副本数量\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e客户端拿到过时位置\u003c/td\u003e\n\u003ctd\u003e检查块版本和元数据，避免把已失效副本当最新数据\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e追加提交后响应丢失\u003c/td\u003e\n\u003ctd\u003e重试可能让同一记录出现多次，给业务记录稳定标识，在读取或汇总环节处理重复\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e所有人同时读很小的热门文件\u003c/td\u003e\n\u003ctd\u003e大块减少元数据开销，也可能使热点集中在少量副本，需要单独评估缓存与负载分布\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/div\u003e\n\u003cp\u003e写操作还涉及租约及副本上的顺序协调。简化成一句「写三份」会漏掉谁决定顺序、某个副本失败后如何恢复等问题。下面的函数只计算读区间，不模拟网络、一致性协议或数据恢复。\u003ca href=\"https://research.google/pubs/the-google-file-system/\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eGFS 原始论文入口\u003c/a\u003e\u003c/p\u003e\n\u003ch2\u003e任务二，读某用户连续两天的统计值\u003c/h2\u003e\n\u003cdiv class=\"point-slot\" data-keys=\"d0703\"\u003e\u003c/div\u003e\n\u003cp\u003eBigtable 论文把数据组织成稀疏、有序、多版本的映射。定位一个值需要行键、列和时间戳。例如 \u003ccode\u003ealice#20261201\u003c/code\u003e、\u003ccode\u003em:views\u003c/code\u003e、2000 对应数值 3。同一位置之前还写过 2，读取时间截点为 1500 时可以选择旧版本。m 是列族，views 是限定符。行里没写过的列无需填一整排空位。\u003c/p\u003e\n\u003cp\u003e先写查询句子「alice 从 12 月 1 日到 2 日按天看访问量」，再决定行键。把用户放前面、定长日期放后面，用户的记录会相邻。用左闭右开区间 \u003ccode\u003e[alice#20261201,alice#20261203)\u003c/code\u003e 就能扫描两天。若换成「同一天所有人」，这样的键会散开，可能需要另外的查询表。连续递增的前缀也可能把新写入集中到同一区间。\u003ca href=\"https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e原始 Bigtable 论文\u003c/a\u003e · \u003ca href=\"https://docs.cloud.google.com/bigtable/docs/schema-design\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e托管产品的键设计\u003c/a\u003e\u003c/p\u003e\n\u003ch2\u003e用标准库验算\u003c/h2\u003e\n\u003cp\u003e在本章目录执行 \u003ccode\u003epython models.py\u003c/code\u003e。先遮住实现，在纸上画两个块，再用三个坐标写出版本。检查首行是否为 \u003ccode\u003e[(0, 6, 2), (1, 0, 5)]\u003c/code\u003e。两个时间截点对应的访问量分别是 \u003ccode\u003e[2]\u003c/code\u003e 和 \u003ccode\u003e[3, 1]\u003c/code\u003e。\u003c/p\u003e\n\u003cdiv class=\"file-slot\" data-src=\"models.py\"\u003e\u003c/div\u003e\n\u003cp\u003e代码用内存字典遍历，时间戳与行键中的日期分别表示版本与业务日期。这里的截点查询是一种教学选择，不能从它推断跨行全局快照。实际的列族保留策略还决定旧版本是否可读。第 03 章会在真实 HBase 中检查同一组键。\u003c/p\u003e\n\u003ch2\u003e自测\u003c/h2\u003e\n\u003cp\u003e读取 \u003ccode\u003e[15,25)\u003c/code\u003e 涉及几个 8 字节块？给 alice 增加 12 月 3 日一行会改变原扫描结果吗？\u003c/p\u003e\n\u003cdetails\u003e\n\u003csummary\u003e展开核对\u003c/summary\u003e\n\u003cp\u003e块 1 读末尾 1 字节，块 2 读完整 8 字节，块 3 读开头 1 字节。12 月 3 日正好等于排他上界，不会进入结果。尝试删掉行键日期中的前导零，用 2 日和 10 日观察字符串排序为什么出错。\u003c/p\u003e\n\u003c/details\u003e"},"1502":{"id":"1502","topic":"15","folder":"02-hadoop","files":{"access.tsv":"alice\t200\t100\nbob\t200\t300\nalice\t200\t150\ncara\t200\t90\nbob\t404\t40\nalice\t200\t200\nbob\t200\t200\n","expected.tsv":"alice\t3\t450\nbob\t2\t500\ncara\t1\t90\n","mapper.py":"import sys\n\nfor line in sys.stdin:\n    user, status, size = line.rstrip(\"\\n\").split(\"\\t\")\n    if status == \"200\":\n        print(f\"{user}\\t1\\t{int(size)}\")\n","reducer.py":"import sys\nfrom itertools import groupby\n\ndef split(line):\n    user, count, size = line.rstrip(\"\\n\").split(\"\\t\")\n    return user, int(count), int(size)\n\nfor key, values in groupby(map(split, sys.stdin), key=lambda row: row[0]):\n    visits = size = 0\n    for _, n, b in values:\n        visits += n\n        size += b\n    print(f\"{key}\\t{visits}\\t{size}\")\n","run.sh":"#!/usr/bin/env bash\nset -euo pipefail\n: \"${HADOOP_HOME:?Set HADOOP_HOME to Hadoop 3.5.0}\"\n: \"${JAVA_HOME:?Set JAVA_HOME to JDK 17}\"\nlab=\"$(mktemp -d /tmp/visit-hdfs.XXXXXXXX)\"\necho \"Lab: $lab\"\nexport HADOOP_CONF_DIR=\"$lab/conf\"\nexport HADOOP_LOG_DIR=\"$lab/logs\"\nexport HADOOP_PID_DIR=\"$lab/pids\"\nexport HADOOP_HEAPSIZE_MAX=512\nexport HADOOP_OPTS=\"-XX:ActiveProcessorCount=2\"\nmkdir \"$HADOOP_CONF_DIR\" \"$HADOOP_LOG_DIR\" \"$HADOOP_PID_DIR\"\ncat \u003e\"$HADOOP_CONF_DIR/core-site.xml\" \u003c\u003cEOF\n\u003cconfiguration\u003e\n \u003cproperty\u003e\u003cname\u003efs.defaultFS\u003c/name\u003e\u003cvalue\u003ehdfs://127.0.0.1:19000\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003ehadoop.tmp.dir\u003c/name\u003e\u003cvalue\u003e$lab/work\u003c/value\u003e\u003c/property\u003e\n\u003c/configuration\u003e\nEOF\ncat \u003e\"$HADOOP_CONF_DIR/hdfs-site.xml\" \u003c\u003cEOF\n\u003cconfiguration\u003e\n \u003cproperty\u003e\u003cname\u003edfs.namenode.name.dir\u003c/name\u003e\u003cvalue\u003efile://$lab/name\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.datanode.data.dir\u003c/name\u003e\u003cvalue\u003efile://$lab/data\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.replication\u003c/name\u003e\u003cvalue\u003e1\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.namenode.http-address\u003c/name\u003e\u003cvalue\u003e127.0.0.1:19001\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.datanode.address\u003c/name\u003e\u003cvalue\u003e127.0.0.1:19002\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.datanode.http.address\u003c/name\u003e\u003cvalue\u003e127.0.0.1:19003\u003c/value\u003e\u003c/property\u003e\n \u003cproperty\u003e\u003cname\u003edfs.datanode.ipc.address\u003c/name\u003e\u003cvalue\u003e127.0.0.1:19004\u003c/value\u003e\u003c/property\u003e\n\u003c/configuration\u003e\nEOF\nhdfs=\"$HADOOP_HOME/bin/hdfs\"\nhadoop=\"$HADOOP_HOME/bin/hadoop\"\n# 只允许新生成的名字目录，避免连接旧集群\n[[ $(\"$hdfs\" getconf -confKey dfs.namenode.name.dir) == \"file://$lab/name\" ]]\n[[ ! -e \"$lab/name\" ]]\n\"$hdfs\" namenode -format -nonInteractive \u003e\"$lab/format.log\" 2\u003e\u00261\npids=()\nstop_lab() {\n  for pid in \"${pids[@]}\"; do kill -TERM \"$pid\" 2\u003e/dev/null || true; done\n  wait || true\n}\ntrap stop_lab EXIT\n\"$hdfs\" namenode \u003e\"$lab/nn.log\" 2\u003e\u00261 \u0026\npids+=(\"$!\")\n\"$hdfs\" datanode \u003e\"$lab/dn.log\" 2\u003e\u00261 \u0026\npids+=(\"$!\")\nready=false\nfor i in {1..12}; do\n  for pid in \"${pids[@]}\"; do kill -0 \"$pid\"; done\n  if \"$hdfs\" dfsadmin -report \u003e\"$lab/report\" 2\u003e\u00261 \u0026\u0026 grep -q 'Live datanodes (1)' \"$lab/report\"; then\n    ready=true\n    break\n  fi\n  sleep 1\ndone\n[[ \"$ready\" == true ]]\n\"$hdfs\" dfs -mkdir /logs\n\"$hdfs\" dfs -put access.tsv /logs/\n\"$hdfs\" dfs -ls /logs\n\"$hdfs\" fsck /logs -files -blocks -locations\n\"$hadoop\" jar \"$HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar\" \\\n  -D mapreduce.framework.name=local -D mapreduce.job.reduces=1 \\\n  -files mapper.py,reducer.py -input /logs -output /counts \\\n  -mapper 'python3 mapper.py' -reducer 'python3 reducer.py'\n\"$hdfs\" dfs -cat '/counts/part-*' \u003e\"$lab/result.tsv\"\ncat \"$lab/result.tsv\"\ndiff -u expected.tsv \"$lab/result.tsv\"\necho \"OK: output matches expected.tsv\"\n"},"ids":["d0702","d0704"],"no":"02","title":"Hadoop 用 HDFS 存日志，让 MapReduce 按用户汇总","goal":"能编写 mapper 和 reducer，解释归组、排序及局部合并的条件，向空 HDFS 写文件并核对作业输出。","quality":"实测","proof":"Hadoop 3.5.0、JDK 17、Python 3。真实 HDFS 单节点 NameNode 和 DataNode，Streaming 本地执行，逐行比对三行结果。未启用 YARN","url":"https://github.com/BuiltByChance/bigdata-compute-practice/blob/main/practice/02-hadoop/README.md","body":"\u003ch2\u003e先用管道解题\u003c/h2\u003e\n\u003cdiv class=\"point-slot\" data-keys=\"d0702\"\u003e\u003c/div\u003e\n\u003cp\u003e日志每行依次为用户、HTTP 状态、传输字节，字段由制表符分隔。要求统计每人成功响应次数和字节和，本题把成功限定为 200。下方七行里 bob 有一次 404，不能计算成访问量或字节数。\u003c/p\u003e\n\u003cdiv class=\"file-slot\" data-src=\"access.tsv\"\u003e\u003c/div\u003e\n\u003cp\u003e只用 Bash、Python 3 和 sort 即可先检查转换逻辑。在源码目录运行，\u003ccode\u003epipefail\u003c/code\u003e 使中间失败能传到命令退出状态。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003eset -o pipefail\npython3 mapper.py \u0026lt;access.tsv | LC_ALL=C sort | python3 reducer.py | diff -u expected.tsv -\n\u003c/code\u003e\u003c/pre\u003e\n\u003cdiv class=\"file-slot\" data-src=\"mapper.py\"\u003e\u003c/div\u003e\n\u003cdiv class=\"file-slot\" data-src=\"reducer.py\"\u003e\u003c/div\u003e\n\u003cp\u003eMap 产生 \u003ccode\u003e用户 → (1,字节)\u003c/code\u003e。Shuffle 按 key 分区，使相同用户进入同一个 reducer，并把分区内的键排序。Reduce 在一段连续的键上逐行累加。手工管道的 sort 只模拟单个分区内的排序。如果删掉 sort，\u003ccode\u003egroupby\u003c/code\u003e 只会合并相邻的同名记录，alice 会出现多行。\u003c/p\u003e\n\u003cp\u003e\u003cstrong\u003e能不能先在 mapper 端局部合并\u003c/strong\u003e　可以先算部分次数和部分字节和，再把结果相加。合并逻辑必须在不执行、执行一次或多次时都给出相同最终语义。用「每批平均值的平均」代替总和除总次数，在分批大小不同时会出错。保留分子和分母到最后一步。\u003c/p\u003e\n\u003ch2\u003e接入 Hadoop\u003c/h2\u003e\n\u003cdiv class=\"point-slot\" data-keys=\"d0704\"\u003e\u003c/div\u003e\n\u003cp\u003eHDFS 的 NameNode 管文件名字空间和块信息，DataNode 保存块。集群里 YARN 可以分配计算资源，MapReduce 负责拆分输入、排任务和整理中间结果。本实验用两个真实存储进程，计算通过 LocalJobRunner 执行，便于只观察存储和数据流。\u003c/p\u003e\n\u003cp\u003e下载并核对 \u003ca href=\"https://hadoop.apache.org/releases.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eHadoop 3.5.0\u003c/a\u003e，解压后设置 HADOOP_HOME 和指向 JDK 17 的 JAVA_HOME，准备 Python 3。以普通用户在独立、仅回环网络的 Linux 环境运行。只使用本章目录中的样本。确认本机 19000 至 19004 端口空闲，临时目录有足够空间。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003e\"$HADOOP_HOME/bin/hadoop\" version\nbash run.sh\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003e\u003ca href=\"#file/1502/run.sh\"\u003e完整启动与检查脚本\u003c/a\u003e 每次在系统临时目录生成全新的配置和数据目录。先读取实际的名字目录并核对，才初始化本次新名字空间。脚本退出时停止自己启动的两个进程，保留本次目录供排查。已有集群、共享账号与真实数据环境绝不能直接套用格式化命令。\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003e先看 \u003ccode\u003edfsadmin -report\u003c/code\u003e。需要一台存活的 DataNode，否则检查本次目录的 nn.log、dn.log。\u003c/li\u003e\n\u003cli\u003e\u003ccode\u003edfs -mkdir\u003c/code\u003e 和 \u003ccode\u003edfs -put\u003c/code\u003e 写入 HDFS 的 /logs 路径。\u003ccode\u003efsck\u003c/code\u003e 列出文件、块和位置。这里只有一个存储进程，副本数为 1，无法检验多机副本恢复。\u003c/li\u003e\n\u003cli\u003eStreaming 通过 \u003ccode\u003e-files\u003c/code\u003e 分发两个 Python 文件。命令中的 \u003ccode\u003e-D\u003c/code\u003e 通用配置在作业参数之前。标准输出只放中间数据，诊断信息写到标准错误。\u003c/li\u003e\n\u003cli\u003e程序读取 \u003ccode\u003e/counts/part-*\u003c/code\u003e 再与本地期望文件做 diff。日志应含 6 条成功输入映射到 3 条输出，末行是 \u003ccode\u003eOK: output matches expected.tsv\u003c/code\u003e。文件里成功字节共 1040。\u003c/li\u003e\n\u003c/ol\u003e\n\u003cdiv class=\"file-slot\" data-src=\"expected.tsv\"\u003e\u003c/div\u003e\n\u003ch2\u003e读一次完整脚本\u003c/h2\u003e\n\u003cdiv class=\"file-slot\" data-src=\"run.sh\"\u003e\u003c/div\u003e\n\u003cp\u003e\u003cstrong\u003e排错\u003c/strong\u003e　出现输出目录已存在时换一个全新输出路径。作业把结果当新目录写出，不能假设它会追加。遇到数字解析失败，先把对应行独立送进 mapper，核对分隔符和是否有标题行。若临时配置缺少 log4j.properties，发行包可能给出日志配置警告，可把该发行包自带的日志配置复制到新配置目录。\u003c/p\u003e\n\u003ch2\u003e改写题\u003c/h2\u003e\n\u003cp\u003e把状态 304 也计为一次成功但只计 0 字节。加一条 alice 的 304，alice 应得到 4 和 450。再给 alice 多加一条 404，聚合不得改变。改成两个 reducer 后，比较结果前要按键排序，不要依赖各 part 文件的输出次序。\u003c/p\u003e\n\u003cp\u003e\u003ca href=\"https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e论文\u003c/a\u003e · \u003ca href=\"https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eHDFS 设计\u003c/a\u003e · \u003ca href=\"https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-common/SingleCluster.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e单节点\u003c/a\u003e · \u003ca href=\"https://hadoop.apache.org/docs/r3.5.0/hadoop-streaming/HadoopStreaming.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eStreaming\u003c/a\u003e · \u003ca href=\"https://hadoop.apache.org/docs/r3.5.0/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eMapReduce 教程\u003c/a\u003e\u003c/p\u003e"},"1503":{"id":"1503","topic":"15","folder":"03-hbase","files":{"visits.hbase":"create 'visit_lab', {NAME =\u003e 'm', VERSIONS =\u003e 3}\nput 'visit_lab', 'alice#20261201', 'm:views', '2', 1000\nput 'visit_lab', 'alice#20261201', 'm:views', '3', 2000\nput 'visit_lab', 'alice#20261201', 'm:bytes', '450', 2000\nput 'visit_lab', 'alice#20261202', 'm:views', '1', 3000\nput 'visit_lab', 'bob#20261201', 'm:views', '5', 4000\nget 'visit_lab', 'alice#20261201', {COLUMN =\u003e 'm:views', VERSIONS =\u003e 3}\nscan 'visit_lab', {STARTROW =\u003e 'alice#20261201', STOPROW =\u003e 'alice#20261203', COLUMNS =\u003e ['m:views']}\nscan 'visit_lab', {ROWPREFIXFILTER =\u003e 'bob#'}\nexit\n"},"ids":["d0705"],"no":"03","title":"HBase 用行键查连续两天，用版本查修正前的数值","goal":"能设计行键、列族和限定符，用 get 与 scan 证明时间版本和行范围是两个维度。","quality":"实测","proof":"HBase 2.6.7 Hadoop 3 二进制包、JDK 17、单机本地文件系统。建表、写入、读两个版本、区间和前缀扫描","url":"https://github.com/BuiltByChance/bigdata-compute-practice/blob/main/practice/03-hbase/README.md","body":"\u003cdiv class=\"point-slot\" data-keys=\"d0705\"\u003e\u003c/div\u003e\n\u003cp\u003e同一天的访问量会被更正。Alice 的 12 月 1 日先记为 2，补入漏掉的请求后改为 3。需要同时支持「查当前值」「查上次版本」「取两天范围」。HBase 把按字典序相邻的一段行划入一个 Region，按行键范围读取比到处过滤用户字段更自然。\u003c/p\u003e\n\u003ch2\u003e启动单机实例\u003c/h2\u003e\n\u003cp\u003e使用隔离的 Linux 测试环境和普通用户。下载并校验 \u003ca href=\"https://hbase.apache.org/downloads.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eHBase 2.6.7 的 Hadoop 3 发行包\u003c/a\u003e。设置 HBASE_HOME 为解压目录、JAVA_HOME 为 JDK 17。使用全新工作目录，确保没有同名表，2181、16000 等端口空闲。这里用发行包默认 standalone 配置和嵌入式 ZooKeeper，无须另启上一章的 HDFS。此模式只适合开发，本地文件系统的持久性条件与分布式配置有差异。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003eexport HBASE_HEAPSIZE=640\nexport HBASE_OPTS=\"-XX:ActiveProcessorCount=2\"\n\"$HBASE_HOME/bin/hbase\" master start\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003e等到日志显示 Master 已完成初始化。另一个终端设置相同的 JAVA_HOME 和 HBASE_HOME，进入本章目录。可先交互执行 \u003ccode\u003e\"$HBASE_HOME/bin/hbase\" shell\u003c/code\u003e，依次粘贴文件中的命令。也可用非交互模式完整跑一次，两者选其一。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003e\"$HBASE_HOME/bin/hbase\" shell -n \u0026lt; visits.hbase\n\u003c/code\u003e\u003c/pre\u003e\n\u003cdiv class=\"file-slot\" data-src=\"visits.hbase\"\u003e\u003c/div\u003e\n\u003ch2\u003e为什么结果有时一行两个值，有时两行各一个值\u003c/h2\u003e\n\u003cul\u003e\n\u003cli\u003e表预先声明列族 m，限定符 views 和 bytes 随写入出现。列族允许保留最多 3 个版本。写入时间戳 1000 等是为了精确排序而选用的毫秒示例，屏幕上可能显示为 1970 年附近。业务日期在行键中。\u003c/li\u003e\n\u003cli\u003e第一次 get 固定同一行和一列，要求最多 3 个版本，应看到时间较新的 3 和较老的 2，输出仍是 1 row。若用同一时间戳重写同一单元，不能指望出现第二个独立版本。\u003c/li\u003e\n\u003cli\u003e第一次 scan 限定起始行和排他停止行，只投影 m:views。应输出 alice 的两天，值为 3 和 1。它使用默认最新版本，既不包含 m:bytes，也不包含 bob。\u003c/li\u003e\n\u003cli\u003e第二次 scan 只读取 \u003ccode\u003ebob#\u003c/code\u003e 前缀，得到 5。加分隔符可以避免把 bobby 当成 bob。\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003e\u003cstrong\u003e为什么写入和查询快慢有差异\u003c/strong\u003e　普通写入路径涉及预写日志和内存中的 MemStore，之后数据刷成存储文件，并通过压缩合并控制文件数量。查询要在合适的行范围、列和版本里合并可见数据。跨用户的全表访问量不适合在每次页面请求时扫描整表，可以用批处理预先汇总。\u003c/p\u003e\n\u003ch2\u003e改写与排错\u003c/h2\u003e\n\u003cp\u003e增加 \u003ccode\u003ealice#20261203\u003c/code\u003e 的一条访问记录，原区间扫描应仍是两行。把停止行改成 04 才能得到三行。新开一个 shell，按原行键写入时间戳 1500 的更正值 9，再 get 三个版本。顺序应为 3、9、2。查询默认版本仍应为 3。列族版本或 TTL 限制可能让旧值消失，不能假定历史永久存在。\u003c/p\u003e\n\u003cp\u003e重复运行时若 create 报表已存在，保留表并跳过建表，或更换整套练习表名。若 shell 报无法连接，先确认是在同一网络环境、使用相同配置，并检查 Master 是否已完成初始化。退出 shell 并停止自己启动的前台进程。\u003c/p\u003e\n\u003cp\u003e\u003ca href=\"https://hbase.apache.org/book.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eHBase 手册与 Shell\u003c/a\u003e · \u003ca href=\"https://hbase.apache.org/docs/configuration/hbase-run-models\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e运行模式\u003c/a\u003e\u003c/p\u003e"},"1504":{"id":"1504","topic":"15","folder":"04-spark","files":{"access.tsv":"alice\t200\t100\nbob\t200\t300\nalice\t200\t150\ncara\t200\t90\nbob\t404\t40\nalice\t200\t200\nbob\t200\t200\n","features.py":"import sys\nfrom pathlib import Path\nfrom pyspark import SparkConf, SparkContext\n\ndef parse(line):\n    user, status, size = line.split(\"\\t\")\n    return user, (int(status), int(size))\n\ndef add(a, b):\n    return a[0] + b[0], a[1] + b[1]\n\nconf = (SparkConf().setMaster(\"local[2]\").setAppName(\"book-features\")\n        .set(\"spark.ui.enabled\", \"false\")\n        .set(\"spark.driver.host\", \"127.0.0.1\")\n        .set(\"spark.driver.bindAddress\", \"127.0.0.1\"))\nwith SparkContext(conf=conf) as sc:\n    sc.setLogLevel(\"ERROR\")\n    raw = sc.textFile(Path(\"access.tsv\").resolve().as_uri(), minPartitions=2)\n    valid = raw.map(parse).filter(lambda p: p[1][0] == 200)\n    features = (valid.mapValues(lambda s: (1, s[1]))\n                .reduceByKey(add, numPartitions=2).persist())\n    print(\"partitions\", features.getNumPartitions())\n    print(\"lineage\", features.toDebugString().decode())\n    n = features.count()\n    totals = features.values().reduce(add)\n    rows = sorted(features.collect())   # 只取本章三条小结果\n    print(\"users\", n, \"totals\", totals, \"features\", rows)\n    assert (n, totals) == (3, (6, 1040))\n    assert rows == [(\"alice\",(3,450)), (\"bob\",(2,500)), (\"cara\",(1,90))]\n    if len(sys.argv) == 2:\n        with open(sys.argv[1], \"x\", encoding=\"utf-8\", newline=\"\\n\") as out:\n            for name, (visits, size) in rows:\n                out.write(f\"{name}\\t{visits}\\t{size}\\n\")\n    features.unpersist()\n","requirements.txt":"pyspark==4.3.0\n"},"ids":["d0801","d0802"],"no":"04","title":"Spark 用两份分区计算用户特征并复用中间结果","goal":"能写一组 RDD 转换和行动操作，读懂 shuffle，计算请求数与字节总量，并给下一章输出三行特征。","quality":"实测","proof":"PySpark 4.3.0、Java 21、Python 3.12。local[2] 运行，输出与 Hadoop 结果逐字节一致。未模拟集群节点损失","url":"https://github.com/BuiltByChance/bigdata-compute-practice/blob/main/practice/04-spark/README.md","body":"\u003cdiv class=\"point-slot\" data-keys=\"d0801 d0802\"\u003e\u003c/div\u003e\n\u003ch2\u003e先运行，再调换操作的顺序\u003c/h2\u003e\n\u003cp\u003e使用 Linux、JDK 21 和 Python 3.12，设置 JAVA_HOME 指向 JDK 根目录。本章自带 \u003ca href=\"#file/1504/access.tsv\"\u003e同一份七行输入\u003c/a\u003e，不依赖 HDFS。进入当前目录后执行。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003epython -m venv .venv\n. .venv/bin/activate\npython -m pip install -r requirements.txt\nexport PYSPARK_PYTHON=\"$VIRTUAL_ENV/bin/python\"\nexport SPARK_LOCAL_IP=127.0.0.1\npython features.py result.tsv\ndiff -u ../02-hadoop/expected.tsv result.tsv\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003e输出文件以独占模式新建，重复实验换新文件名，或不传文件名只显示结果。若只有本章源码，按下表核对即可。\u003c/p\u003e\n\u003cdiv class=\"table-scroll\" tabindex=\"0\"\u003e\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003e用户\u003c/th\u003e\n\u003cth\u003e200 次数\u003c/th\u003e\n\u003cth\u003e字节和\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003ealice\u003c/td\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003ctd\u003e450\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003ebob\u003c/td\u003e\n\u003ctd\u003e2\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003ecara\u003c/td\u003e\n\u003ctd\u003e1\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/div\u003e\n\u003cdiv class=\"file-slot\" data-src=\"features.py\"\u003e\u003c/div\u003e\n\u003ch2\u003e这段程序在哪里真正动起来\u003c/h2\u003e\n\u003col\u003e\n\u003cli\u003e\u003cstrong\u003eDriver 和分区\u003c/strong\u003e　SparkContext 组织作业。local[2] 指定本机两个工作线程，数据分区数由输入和算子决定。一次只处理一个分区的任务可由线程执行，不能把两个线程当作两台机器。\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003e转换\u003c/strong\u003e　textFile 建立读取入口，map 和 filter 描述每行如何处理。mapValues 把状态和字节转换为 \u003ccode\u003e(1, bytes)\u003c/code\u003e，保留用户键。创建 RDD 主要记下依赖关系，真正遍历记录要等行动操作。\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eShuffle\u003c/strong\u003e　同一用户的输入可能在两端。reduceByKey 允许先做分区内合并，再按键重新分发。查看 toDebugString 中的 ShuffledRDD 和分区数 2，尝试解释为何不能只做一次独立 map。求和满足结合与交换要求，字符串按原始到达顺序拼接则没有这个保证。\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003e复用\u003c/strong\u003e　persist 声明复用意图，count 首次计算并填充可用缓存。第二次 reduce 合计得到 (6, 1040)，第三次 collect 返回三行。丢失可重算分区时，Spark 可依输入与依赖重建。缓存会被驱逐，输入可重读和转换可重复执行都很重要。用完 unpersist。\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003e取回边界\u003c/strong\u003e　collect 把全部结果带回驱动端。这里只剩三行。面对大结果改用分区输出或有限采样。不要在 map 里直接发送不可重复的外部请求，任务重试可能重复副作用。\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2\u003e独立验收\u003c/h2\u003e\n\u003cp\u003e给 bob 的 404 改成 200，先改预期结果再运行。用户数仍为 3，总次数变为 7，总字节为 1080，bob 是 (3, 540)。将 reduceByKey 的分区数改为 3，观察调试信息，最终统计应不变。去掉 persist 后，语义仍相同，但后续行动操作可能需要重算。判断性能应查看阶段和任务指标，避免从极小样本的单次耗时下结论。\u003c/p\u003e\n\u003cp\u003e\u003cstrong\u003e排错\u003c/strong\u003e　网关提前退出先看 Java 版本与 JAVA_HOME。工作进程 Python 版本不一致时，确认 PYSPARK_PYTHON 指向同一虚拟环境。文件找不到时先核对工作目录和本机 file URI。集群上各机器不一定看得到驱动机本地路径。\u003c/p\u003e\n\u003cp\u003e\u003ca href=\"https://spark.apache.org/docs/latest/api/python/getting_started/install.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e安装与依赖\u003c/a\u003e · \u003ca href=\"https://spark.apache.org/docs/latest/rdd-programming-guide.html\" rel=\"noreferrer noopener\" target=\"_blank\"\u003eRDD 编程指南\u003c/a\u003e\u003c/p\u003e"},"1505":{"id":"1505","topic":"15","folder":"05-tensorflow","files":{"features.tsv":"alice\t3\t450\nbob\t2\t500\ncara\t1\t90\n","requirements.txt":"tensorflow-cpu==2.22.0\n","train.py":"from pathlib import Path\nimport sys\nimport tensorflow as tf\n\npath = Path(sys.argv[1] if len(sys.argv) \u003e 1 else \"features.tsv\")\nrecords = [r.split(\"\\t\") for r in path.read_text(\"utf-8\").splitlines()]\nx = tf.constant([[int(r[1]), int(r[2]) / 100] for r in records], dtype=tf.float32)\ntf.debugging.assert_shapes([(x, (\"batch\", 2))])\n# 为了验算，按已知规则构造标签。每行的两列分别是访问数、百字节数。\ny = 2.0 * x[:, :1] + x[:, 1:]\nw = tf.Variable([[0.0], [0.0]])\ndef loss():\n    pred = tf.matmul(x, w)\n    tf.debugging.assert_equal(tf.shape(pred), tf.shape(y))\n    return tf.reduce_mean(tf.square(pred - y))\n\ninitial = float(loss())\nfor step in range(350):\n    with tf.GradientTape() as tape:\n        value = loss()\n    g = tape.gradient(value, w)\n    if step == 0:\n        print(\"shape\", x.shape, w.shape, y.shape, \"gradient\", g.numpy().ravel())\n    w.assign_sub(0.02 * g)\nfinal = float(loss())\nnew = tf.constant([[2.0, 3.0]])\nscore = float(tf.matmul(new, w)[0, 0])\nprint(\"loss\", initial, \"-\u003e\", final, \"weights\", w.numpy().ravel(), \"score\", score)\nassert final \u003c initial / 1000 and abs(score - 7) \u003c .05\n"},"ids":["d0803","d0804"],"no":"05","title":"TensorFlow 从三个用户的特征学回已知公式","goal":"能给张量每个轴命名，用 GradientTape 完成训练循环，识别广播导致的静默错误。","quality":"实测","proof":"TensorFlow CPU 2.22.0、Python 3.12。直接读取上章 Spark 输出，检查形状、第一步梯度、损失下降与新样本分数","url":"https://github.com/BuiltByChance/bigdata-compute-practice/blob/main/practice/05-tensorflow/README.md","body":"\u003cdiv class=\"point-slot\" data-keys=\"d0803 d0804\"\u003e\u003c/div\u003e\n\u003cp\u003e我们先造一道知道答案的题。用户分数等于 \u003ccode\u003e2 × 访问次数 + 字节数 / 100\u003c/code\u003e。让程序从零学习两个权重，然后拿一条新输入面对手算值。标签在这里由程序构造，这个练习只能验证张量与训练过程，不能证明模型学到了真实用户偏好。\u003c/p\u003e\n\u003ch2\u003e准备数据\u003c/h2\u003e\n\u003cp\u003e推荐 Linux x86-64、Python 3.12 和支持本版本的 CPU。单独创建虚拟环境，不要求安装 GPU 工具。进入本章目录。\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-sh\"\u003epython -m venv .venv\n. .venv/bin/activate\npython -m pip install -r requirements.txt\npython train.py\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003e若刚完成第 04 章，可把最后一行换成 \u003ccode\u003epython train.py ../04-spark/result.tsv\u003c/code\u003e。本章也提供等价输入。第一列为名字，只用于核对顺序，不能直接当作有大小关系的数值输入。\u003c/p\u003e\n\u003cdiv class=\"file-slot\" data-src=\"features.tsv\"\u003e\u003c/div\u003e\n\u003ch2\u003e先核对秩与形状\u003c/h2\u003e\n\u003cdiv class=\"table-scroll\" tabindex=\"0\"\u003e\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003e张量\u003c/th\u003e\n\u003cth\u003e形状\u003c/th\u003e\n\u003cth\u003e业务含义\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003ex\u003c/td\u003e\n\u003ctd\u003e[3, 2]\u003c/td\u003e\n\u003ctd\u003e每行是一个用户，每列是访问次数或百字节数\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003ew\u003c/td\u003e\n\u003ctd\u003e[2, 1]\u003c/td\u003e\n\u003ctd\u003e两项特征分别对应一个待训练权重\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003ey、pred\u003c/td\u003e\n\u003ctd\u003e[3, 1]\u003c/td\u003e\n\u003ctd\u003e每个用户对应一个数值，保留最后的单列轴\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003eloss\u003c/td\u003e\n\u003ctd\u003e[]\u003c/td\u003e\n\u003ctd\u003e全部样本平方误差的均值，是标量\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/div\u003e\n\u003cp\u003e前三个都是秩 2，秩是轴的数量。元素类型使用 float32。\u003ccode\u003ex[:, :1]\u003c/code\u003e 保留形状 [3,1]，\u003ccode\u003ex[:, 0]\u003c/code\u003e 却得到 [3]。后者与 [3,1] 相减时，广播可能生成 [3,3]。运算本身合法，含义却变成用户两两比较。代码在计算前检查预测和标签形状。\u003c/p\u003e\n\u003cdiv class=\"file-slot\" data-src=\"train.py\"\u003e\u003c/div\u003e\n\u003ch2\u003e手算第一步然后看收敛\u003c/h2\u003e\n\u003col\u003e\n\u003cli\u003e根据 x 的三行，算出 y 为 10.5、9、2.9。初始权重全零，预测全零。平均平方误差是 \u003ccode\u003e(10.5² + 9² + 2.9²) / 3 ≈ 66.5533\u003c/code\u003e。\u003c/li\u003e\n\u003cli\u003e\u003ccode\u003etf.GradientTape\u003c/code\u003e 记录变量参与的运算。设误差为 e = xw − y，梯度为 \u003ccode\u003e2 xᵀ e / 3\u003c/code\u003e。首轮应约为 [-34.9333, -63.24]。损失函数必须在 tape 的记录范围内计算。\u003c/li\u003e\n\u003cli\u003e每轮用 \u003ccode\u003ew.assign_sub(0.02 * g)\u003c/code\u003e 沿负梯度移动。不要误写成 Python 名字重新绑定，导致下一轮失去可跟踪的变量。每次新建一个 tape，只对这一步求一次梯度。\u003c/li\u003e\n\u003cli\u003e本次 350 步后权重约 [1.9776, 1.0121]，损失约 0.000181。访问 2 次、300 字节的样本传入 \u003ccode\u003e[2,3]\u003c/code\u003e，输出约 6.991，接近手算的 7。浮点数以误差范围验收，不要求所有硬件逐位相同。\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2\u003e故意改坏再修正\u003c/h2\u003e\n\u003cp\u003e把 y 临时压成 [3] 并观察 shape 断言，让它在算损失前报错。再把权重恢复、学习率改大，在小循环里观察是否振荡。若出现 NaN，先看输入单位、损失范围和学习率。梯度为 None 时检查变量是否被追踪、是否提前转为 NumPy 数组，以及运算是否在 tape 内。\u003c/p\u003e\n\u003cp\u003e\u003cstrong\u003e延伸\u003c/strong\u003e　将目标改为 \u003ccode\u003e2 × 次数 + 百字节数 + 1\u003c/code\u003e，新增标量 bias，预测改为 \u003ccode\u003etf.matmul(x, w) + bias\u003c/code\u003e。用 \u003ccode\u003etape.gradient(value, [w, bias])\u003c/code\u003e 一次求两个梯度并更新。新增多组独立样本后再检验拟合。若训练真实模型，标签要独立测量，留出验证数据，避免把答案或未来数据直接塞进特征。\u003c/p\u003e\n\u003cp\u003e\u003ca href=\"https://www.tensorflow.org/install/pip\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e安装方法\u003c/a\u003e · \u003ca href=\"https://www.tensorflow.org/guide/tensor\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e张量指南\u003c/a\u003e · \u003ca href=\"https://www.tensorflow.org/guide/autodiff\" rel=\"noreferrer noopener\" target=\"_blank\"\u003e自动微分\u003c/a\u003e\u003c/p\u003e"}},"terms":{"d0701":{"id":"d0701","child":"1501","title":"Google 文件系统（GFS，Google File System）","short":"Google 文件系统","links":[["Google Research","https://research.google/pubs/the-google-file-system/"]],"alias":"Google GFS","a":"Google 的 GFS 论文描述了面向大文件的分布式存储。主节点管理元数据，文件切为大块，块服务器在多台机器保存副本来应对故障。","e":"读取一段日志时，客户端先向主节点获取块标识和副本位置，再直接从相应块服务器传输文件内容。","h":"把全部文件内容经由主节点转发会造成瓶颈。论文里的设计将数据传输与元数据管理分开，侧重批量吞吐。","q":"读取 1 GB 文件的实际内容时，主节点和块服务器各做什么？","task":"仍用 8 字节教学块，画出读取半开区间 [7,18) 要向哪些块取多少字节。遇到副本失联应该保留哪些信息？","answer":"依次为 (0,7,1)、(1,0,8)、(2,0,2)，长度合计 11。区分从主控获取块元数据与向副本读数据。失败时保留范围和已核验的位置，重新确定有效副本。教学块大小不能当成论文中的实际配置。"},"d0703":{"id":"d0703","child":"1501","title":"Google Bigtable","short":"Google Bigtable","links":[["Google Research","https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/"],["docs.cloud.google.com","https://docs.cloud.google.com/bigtable/docs/schema-design"]],"alias":"BigTable","a":"原始 Bigtable 论文把数据表示为稀疏、有序的多维映射。行键、列标识和时间戳共同定位单元版本，相邻行键有利于连续范围读取。","e":"以页面编号为行键，在同一内容列下写入两个采集时间的快照。保留两个版本时，查询可以区分上周和本周的页面内容。","h":"时间戳区分版本，行键决定数据邻近关系。若把单调递增时间放在行键最前面，集中写入容易形成热点。","q":"要保存网页历史版本，同时让相邻页面便于扫描，应分别考虑哪两个维度？","task":"为 alice 的同一业务日写入两版访问数，再写次日访问数。怎样分别取历史修订和日期范围？","answer":"行键是用户加固定宽度日期，列为 m:views，时间戳选择同一单元的版本。较早的可见版本为 2，较晚为 3。扫描两个业务日可取 3、1，排他上界不能把下一天也算进来。"},"d0702":{"id":"d0702","child":"1502","title":"MapReduce","short":"MapReduce","links":[["Google Research","https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/"],["hadoop.apache.org","https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html"]],"alias":"","a":"MapReduce 是批处理编程模型。Map 将输入转换为中间键值对，框架在 Shuffle 阶段把相同键的数据归组，Reduce 处理每组并生成结果。","e":"统计访问量时，每次访问输出 \u003ccode\u003e(页面, 1)\u003c/code\u003e。不同机器输出的 A 页面记录会被送给负责 A 的归约任务，得到总次数。","h":"一个大热页面可能使某个归约任务独自承担大量数据。如果运算允许局部合并，可在传输前先做局部计数。","q":"为什么只增加归约任务数量未必能消除单个热门键造成的拖慢？","task":"把访问日志拆成两批，各自先做局部合并再全局相加。为什么不能直接把各批的平均响应大小再平均？","answer":"每个有效记录映射为用户和 (1,字节数)，按键分别合并计数与总量。alice 最终为 3、450，平均 150。批量不等大时必须用总字节除以总次数。"},"d0704":{"id":"d0704","child":"1502","title":"Apache Hadoop","short":"Apache Hadoop","links":[["hadoop.apache.org · 1","https://hadoop.apache.org/"],["hadoop.apache.org · 2","https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html"]],"alias":"HDFS","a":"Hadoop 提供一组分布式基础组件。HDFS 负责存储文件，YARN 管理集群资源并调度作业，Hadoop MapReduce 负责并行批处理。","e":"网站按天把日志写到 HDFS。夜间作业向 YARN 申请资源，由 MapReduce 任务读取日志、聚合访问量并把结果写回 HDFS。","h":"作业排队时先看资源调度，文件缺块时先看存储，单组数据处理很慢时再检查键分布。三类问题对应不同组件。","q":"日志可读、计算代码也未启动，但作业一直等待资源，应先看哪个组件？","task":"先用本机管道再用 Hadoop Streaming 处理同一份访问日志，证明输出经过 HDFS。","answer":"检查 NameNode 与 DataNode 的本机练习状态，核对输入文件、输出 part 文件与 expected.tsv。将结果排序后逐行比较。HDFS 存储与 LocalRunner 计算是两个维度，不据此推断多节点调度。"},"d0705":{"id":"d0705","child":"1503","title":"Apache HBase","short":"Apache HBase","links":[["hbase.apache.org","https://hbase.apache.org/book.html"]],"alias":"","a":"HBase 是受 Bigtable 启发的分布式宽列数据库，常用 HDFS 存储底层文件。行按行键字典序组织，连续的行键范围由不同 Region 管理。","e":"若行键形如 \u003ccode\u003esite42#2026-06-01\u003c/code\u003e，指定网站前缀后可以连续扫描该站点的数据，并按固定格式日期排列。","h":"只把递增时间放在行键开头，写入可能集中在末尾的 Region。增加散列前缀有助于分散流量，但范围查询可能要合并多个扫描结果。","q":"给行键加散列前缀为什么可能让写入更均衡、读取却更复杂？","task":"在 HBase 读取 alice 第一天 m:views 的两个版本，再扫描她连续两天的最新值。","answer":"列族保留版本数要足够，get 指定 VERSIONS 能看到 2000 时的 3 与 1000 时的 2。scan 的起止行针对行键，得到两行各一个最新值。列族、限定符与业务日期各有不同职责。"},"d0801":{"id":"d0801","child":"1504","title":"Apache Spark","short":"Apache Spark","links":[["spark.apache.org","https://spark.apache.org/docs/latest/rdd-programming-guide.html"]],"alias":"","a":"Spark 是分布式计算引擎。应用可把数据分区交给多个执行进程处理，并用转换和行动操作组织计算，在重复使用同一批结果时选择持久化。","e":"对同一批清洗后的访问记录，先统计总量，再按页面聚合。若两次计算都要用到清洗结果，可持久化这份中间数据来减少重算。","h":"持久化会消耗内存或磁盘。仅使用一次且计算很便宜的中间结果，缓存开销可能超过收益。","q":"同一段日志清洗流程，为什么在两次下游统计时更值得考虑缓存？","task":"Spark 只处理状态为 200 的请求。预先手算聚合结果，然后多加一条非 200 日志。","answer":"先确认 3 个用户共 6 次与 1040 字节。额外失败行不改变结果。观察 reduceByKey 前后的 lineage 和分区，保留小数据 collect 的边界，大结果应使用分布式输出。"},"d0802":{"id":"d0802","child":"1504","title":"弹性分布式数据集（RDD）","short":"弹性分布式数据集","links":[["spark.apache.org","https://spark.apache.org/docs/latest/rdd-programming-guide.html"]],"alias":"RDD","a":"RDD 是 Spark 中按分区组织、可并行处理的容错数据集合。转换操作惰性记录计算关系，行动操作才触发所需计算，丢失的分区可通过依赖关系重新计算。","e":"给包含 1、2、3 的 RDD 执行 \u003ccode\u003erdd.filter(lambda x: x \u0026gt; 1)\u003c/code\u003e 得到新的 RDD。对新对象调用 \u003ccode\u003ecount()\u003c/code\u003e 才触发过滤并返回 2。","h":"把巨大结果用 \u003ccode\u003ecollect()\u003c/code\u003e 一次带回驱动进程可能耗尽内存。只求总数可直接调用 \u003ccode\u003ecount()\u003c/code\u003e。","q":"过滤代码已经写好，为什么还看不到任务执行，也不必取回全部数据来计数？","task":"给 RDD 转换链上的 map、filter、reduceByKey、persist、count、collect 分类。哪一步真正开始计算？","answer":"前面三项建立转换关系，persist 声明物化后的复用策略，第一次行动 count 触发所需计算。后续 collect 可复用仍在缓存的分区。取消缓存也不改变确定性转换应得的值。"},"d0803":{"id":"d0803","child":"1505","title":"张量（Tensor）","short":"张量","links":[["tensorflow.org","https://www.tensorflow.org/guide/tensor"]],"alias":"","a":"稠密张量是同一种数据类型的多维数组。秩表示轴的数量，形状列出各轴的长度。输入约定明确了每个轴表达的业务含义。","e":"把两名用户的三个浮点特征排成两行三列，得到形状为 \u003ccode\u003e[2, 3]\u003c/code\u003e 的二阶张量。转置后形状为 \u003ccode\u003e[3, 2]\u003c/code\u003e，元素总数仍为 6。","h":"只检查元素数量可能掩盖样本轴和特征轴被调换的问题。整理输入时要同时核对形状与轴的语义。","q":"同为 6 个数，为什么 \u003ccode\u003e[2, 3]\u003c/code\u003e 和 \u003ccode\u003e[3, 2]\u003c/code\u003e 可能代表不同的训练输入？","task":"把 x[:, :1] 改为 x[:, 0]，手算它与另一个形状为 [3,1] 的列相加会得到什么形状。","answer":"切片保留列轴时是 [3,1]，单索引变成 [3]。后者与 [3,1] 按广播会形成 [3,3]，损失仍可能是标量而含义已错。先在逐元素误差前断言预测和标签形状相同。"},"d0804":{"id":"d0804","child":"1505","title":"TensorFlow","short":"TensorFlow","links":[["tensorflow.org","https://www.tensorflow.org/guide/autodiff"]],"alias":"","a":"TensorFlow 支持张量计算与自动微分。训练时用 \u003ccode\u003etf.GradientTape\u003c/code\u003e 记录涉及被跟踪变量的计算，随后求出损失对各变量的梯度，优化器再据此更新参数。","e":"令 \u003ccode\u003ew = tf.Variable(3.0)\u003c/code\u003e，在记录区间内计算 \u003ccode\u003eloss = w * w\u003c/code\u003e。调用 \u003ccode\u003etape.gradient(loss, w)\u003c/code\u003e 得到 6，单纯求梯度后变量仍为 3。","h":"若损失在记录区间外计算，或中途脱离受跟踪的运算，梯度可能为 \u003ccode\u003eNone\u003c/code\u003e。这和导数恰好等于零含义不同。","q":"求得梯度后为什么权重还没有变化？返回 \u003ccode\u003eNone\u003c/code\u003e 时应先查什么？","task":"给生成标签的公式增加偏置 1，让 TensorFlow 同时训练权重和偏置。新输入 [2,3] 应趋向多少？","answer":"在 GradientTape 记录的算式中加入可训练 bias，分别取得并更新两个梯度。目标为 2×2+3+1=8。重新制定收敛阈值和测试步数，检查损失趋势。合成标签的拟合不能证明真实预测能力。"}},"tracks":[],"main":"https://github.com/BuiltByChance/web-protocols-review/blob/main/WORKSHOPS.md","series":{"01":["浏览器与交互页面","https://github.com/BuiltByChance/browser-dom-practice"],"02":["HTTP、REST 与身份验证","https://github.com/BuiltByChance/web-protocols-review"],"03":["查询、推送与远程调用","https://github.com/BuiltByChance/api-communication-practice"],"04":["前端构建与质量保障","https://github.com/BuiltByChance/frontend-engineering-review"],"05":["前端框架、状态与多语言","https://github.com/BuiltByChance/ui-frameworks-practice"],"06":["样式、动效与数据可视化","https://github.com/BuiltByChance/css-dataviz-practice"],"07":["页面渲染、发布与跨端开发","https://github.com/BuiltByChance/rendering-platforms-practice"],"08":["服务端开发与测试","https://github.com/BuiltByChance/backend-engineering-review"],"09":["Java Web 与 Spring","https://github.com/BuiltByChance/java-spring-practice"],"10":["Node.js 服务与数据访问","https://github.com/BuiltByChance/node-web-practice"],"11":["微服务、网关与反向代理","https://github.com/BuiltByChance/distributed-services-practice"],"12":["关系型、文档型与分布式数据库","https://github.com/BuiltByChance/data-systems-review"],"13":["缓存与全文检索","https://github.com/BuiltByChance/cache-search-practice"],"14":["消息队列与事件流","https://github.com/BuiltByChance/messaging-streams-practice"],"15":["分布式存储与批量计算","https://github.com/BuiltByChance/bigdata-compute-practice"],"16":["容器、编排与云平台","https://github.com/BuiltByChance/cloud-native-devops-review"],"17":["服务监控、日志与前端观测","https://github.com/BuiltByChance/observability-practice"],"18":["版本控制与持续交付","https://github.com/BuiltByChance/git-cicd-practice"]}}</script>
+<script>"use strict";
+(() => {
+ const $ = id => document.getElementById(id);
+ const db = JSON.parse($("data").textContent);
+ const G = db.groups, D = db.chapters, K = db.terms;
+ const ids = Object.keys(G).sort(), many = ids.length > 1;
+ const chapters = ids.flatMap(n=>G[n].chap), keys = ids.flatMap(n=>G[n].skills);
+ const counts = {all:keys.length,chap:chapters.length};
+ const course = keys.some(k=>K[k].where);
+ const phone = matchMedia("(max-width:850px)");
+ const icon = name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+ const escape = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const ext = (url,t)=>`<a target="_blank" rel="noopener noreferrer" href="${escape(url)}">${escape(t)}</a>`;
+ const a = (to,content,cls="")=>`<a class="${cls}" href="#${to}">${content}</a>`;
+ const go = (to,content,cls="")=>a(to,content,"btn "+cls);
+ const button = (cmd,text,cls="",value="")=>`<button type="button" data-do="${cmd}" data-value="${escape(value)}" class="btn ${cls}">${text}</button>`;
+ const tag = d=>`<span class="level ${d.quality==="实测"?"":"part"}">${d.quality}</span>`;
+ const escKey = id=>id ? id.slice(0,2)+"."+id.slice(2) : "";
+ const showList = list=>list.join("");
+ const format = s=>s.toLowerCase().normalize("NFKC").replace(/[\u00a0\s.\-_/，、:()]+/g,"");
+ function plain(html) {
+   const t = document.createElement("template");
+   t.innerHTML = html;
+   return t.content.textContent;
+ }
+ function storeGet(k){
+   try{return localStorage.getItem(k)}catch{return null}
+ }
+ let writable = true;
+ function store(k,v){
+   try{localStorage.setItem(k,v);return true}catch{writable=false;return false}
+ }
+ const prefix="web-study.zh.v3.";
+ const local=prefix+(many?"all":ids[0]);
+ let ledger = {};
+ function cleanLedger(input) {
+   const result = {};
+   if(!input || typeof input!=="object") return result;
+   for(const k of keys) {
+     const saved = input[k];
+     if(!saved || typeof saved !== "object") continue;
+     const mark=[0,1,2].includes(saved.mark)?saved.mark:0;
+     const note=typeof saved.note==="string"?saved.note.slice(0,1800):"";
+     const time=Number.isSafeInteger(saved.time)&&saved.time>=0&&saved.time<8640000000000000?saved.time:0;
+     if(mark||note) result[k]={mark,note,time};
+   }
+   return result;
+ }
+ try{ledger=cleanLedger(JSON.parse(storeGet(local)||"{}"))}catch{}
+ function save(){return store(local,JSON.stringify(ledger))}
+ save();
+ const state=k=>ledger[k]?.mark||0;
+ const done=arr=>arr.filter(k=>state(k)===2).length;
+ const flagged=()=>keys.filter(k=>state(k)===1);
+ const bar=arr=>`<div class="bar"><span style="width:${Math.round(100*done(arr)/Math.max(1,arr.length))}%"></span></div>`;
+ const mark=k=>state(k)===2?`<span class="mark" title="独立完成">${icon("check")}</span>`:state(k)===1?`<span class="mark repeat" title="再练">${icon("flag")}</span>`:"";
+ let last=storeGet(local+".last")||"", toastTimer;
+ function ping(msg) {
+   $("toast").textContent=msg;$("toast").hidden=false;
+   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2800);
+ }
+ let dark=storeGet(prefix+"theme")==="dark";
+ function applyTheme(){
+   document.documentElement.classList.toggle("night",dark);
+   $("theme").innerHTML=icon(dark?"sun":"moon");
+   $("theme").setAttribute("aria-label",dark?"切换为浅色":"切换为深色");
+   $("theme").title=$("theme").getAttribute("aria-label");
+ }
+ applyTheme();
+ $("theme").onclick=()=>{dark=!dark;applyTheme();store(prefix+"theme",dark?"dark":"light")};
+ function toggleSide(open){
+   open=!!open && phone.matches;
+   $("sidebar").classList.toggle("open",open);$("veil").hidden=!open;
+   $("drawer").setAttribute("aria-expanded",String(open));
+   if(phone.matches) {
+     document.body.style.overflow=open?"hidden":"";
+     $("content").inert=open;
+     document.querySelector(".mast").inert=open;
+     if(open)$("query").focus();
+   } else {
+     document.body.style.overflow="";
+     $("content").inert=false;document.querySelector(".mast").inert=false;
+   }
+ }
+ $("drawer").onclick=()=>toggleSide(true);
+ $("shut").onclick=$("veil").onclick=()=>{toggleSide(false);$("drawer").focus()};
+ phone.addEventListener("change",()=>toggleSide(false));
+ let view="home", current="", activeId="", focusKey="", track="0", mode="chap", matches=[];
+ const titles=Object.fromEntries(keys.map(k=>[k,format(K[k].title+" "+K[k].alias)]));
+ const searchTerms=Object.fromEntries(keys.map(k=>{
+    const r=K[k];
+    return [k,format([r.title,r.alias,r.task,r.answer,r.q,r.a,r.e,r.h].join(" "))];
+ }));
+ const searchDocs=Object.fromEntries(Object.values(D).map(d=>[d.id,format(
+   [G[d.topic].title,d.title,d.goal,d.proof,d.folder,plain(d.body),
+    ...Object.keys(d.files),...Object.values(d.files),...d.ids.map(k=>searchTerms[k])].join(" "))]));
+ const positions=course?[...new Set(keys.flatMap(k=>K[k].where))].sort():[];
+ $("which").innerHTML=`<option value="">全部专题</option>`+ids.map(n=>`<option value="${n}">${n}　${G[n].title}</option>`).join("");
+ $("which").hidden=!many;
+ $("loc").hidden=!course;
+ if(course) $("loc").innerHTML=`<option value="">原编号</option>`+positions.map(p=>`<option>${p}</option>`).join("");
+ if(!many)document.querySelector(".selects").hidden=true;
+ const fit=(text,needles)=>needles.every(s=>text.includes(s));
+ const checkWhere=k=>!$("loc").value||K[k].where?.includes($("loc").value);
+ const checkTopic=id=>!$("which").value||D[id].topic===$("which").value;
+ function list(reveal=false) {
+   const q=$("query").value.trim();
+   const needles=q.split(/\s+/).map(format).filter(Boolean);
+   const results=$("results"), byTopic=new Map();
+   const entryLink=(slug,body,active)=>a(slug,body,active?"active":"");
+   const asTerm=mode!=="chap";
+   const full=mode==="again"?flagged():asTerm?keys:chapters;
+   const set=full.filter(k=>{
+     if(asTerm)return checkTopic(K[k].child)&&checkWhere(k)&&fit(searchTerms[k],needles);
+     return checkTopic(k)&&D[k].ids.some(checkWhere)&&fit(searchDocs[k],needles);
+   });
+   if(!asTerm&&D["0200"]&&!$("loc").value&&checkTopic("0200")&&fit(searchDocs["0200"],needles)) set.splice(set.findIndex(k=>k.slice(0,2)==="02")<0?0:set.findIndex(k=>k.slice(0,2)==="02"),0,"0200");
+   if(needles.length) {
+     function rank(k){
+       const labels=asTerm?[titles[k]]:D[k].ids.map(x=>titles[x]);
+       if(labels.some(s=>s===needles.join("")))return 0;
+       if(labels.some(s=>fit(s,needles)))return 1;
+       if(asTerm||fit(format(D[k].title),needles))return 2;
+       return 3;
+     }
+     set.sort((l,r)=>rank(l)-rank(r));
+   }
+   matches=set;
+   for(const k of set) {
+     const n=asTerm?D[K[k].child].topic:D[k].topic;
+     if(!byTopic.has(n))byTopic.set(n,[]);
+     byTopic.get(n).push(k);
+   }
+   const groupHTML=[];
+   for(const [n,arr] of byTopic) {
+     groupHTML.push(a("topic/"+n,`<span class="num">${n}</span><span class="lab">${G[n].title}</span>`,"title"+(view==="topic"&&current===n?" active":"")));
+     for(const key of arr) {
+       if(asTerm) {
+         const r=K[key];
+         groupHTML.push(entryLink("task/"+key,`<span class="num">${D[r.child].no}</span><span class="lab">${escape(r.title)}</span>${mark(key)}`,focusKey===key));
+       } else {
+         const d=D[key], allDone=d.ids.length&&done(d.ids)===d.ids.length;
+         groupHTML.push(entryLink("chapter/"+key,`<span class="num">${key==="0200"?"★":d.no}</span><span class="lab">${escape(d.title)}</span>${allDone?icon("check"):""}`,activeId===key));
+       }
+     }
+   }
+   for(const x of $("choice").children) {
+     x.classList.toggle("active",x.dataset.mode===mode);
+     x.setAttribute("aria-pressed",String(x.dataset.mode===mode));
+   }
+   $("all").hidden=!q&&!$("loc").value&&!$("which").value&&mode!=="again";
+   const hasCap=!asTerm&&set.includes("0200");
+   $("count").textContent=asTerm?set.length+" 个条目":(set.length-Number(hasCap))+" 章"+(hasCap?" 与 1 个项目":"");
+   results.innerHTML=groupHTML.join("") || `<div class="empty"><p>${mode==="again"&&!flagged().length?"还没有标记再练的条目。做题后可将薄弱项加入这里。":"没有匹配的内容。可以换一个关键词，或切至章节检索正文与源码。"}</p>${button("reset","查看全部","slim")}</div>`;
+   if(reveal){
+      const node=results.querySelector(".active");
+      if(node){
+        const box=results.getBoundingClientRect(),rect=node.getBoundingClientRect();
+        if(rect.top<box.top || rect.bottom>box.bottom)results.scrollTop+=rect.top-box.top-35;
+      }
+   }
+   $("resume").innerHTML=`<div class="statline"><span>独立完成 <b>${done(keys)} / ${keys.length}</b></span><span>${flagged().length} 项再练</span></div>${bar(keys)}`;
+ }
+ function reset(){
+   $("query").value=$("loc").value=$("which").value="";
+   mode="chap";list();$("results").scrollTop=0;
+ }
+ $("all").onclick=reset;
+ $("choice").onclick=e=>{
+   const m=e.target.closest("[data-mode]")?.dataset.mode;
+   if(m){mode=m;list(true);if(!focusKey)$("results").scrollTop=0}
+ };
+ function filter(){list();$("results").scrollTop=0}
+ $("query").oninput=$("which").onchange=filter;
+ $("loc").onchange=()=>{if($("loc").value)mode="term";filter()};
+ $("query").onkeydown=e=>{
+    if(e.key==="Enter"&&matches.length){
+      e.preventDefault();
+      navigate((mode==="chap"?"chapter":"task")+"/"+matches[0]);
+    }
+ };
+ function courseLabel(k) {return K[k].where?`<span class="badge">原编号 ${K[k].where.join(" / ")}</span>`:""}
+ const links=k=>`<div class="references"><span>原始资料</span>${K[k].links.map(([t,url])=>ext(url,t)).join("")}</div>`;
+ const topicLink=n=>G[n]?a("topic/"+n,`${n}　${G[n].title}`):ext(db.series[n][1],db.series[n][0]+" ↗");
+ const crumbs=children=>`<div class="crumbs">${[a("home",many?"学习地图":"专题首页"),...children].join("<i>›</i>")}</div>`;
+ const zip=n=>button("zip",icon("download")+" 导出专题源码","",n);
+ function tile(n) {
+    const g=G[n];
+    return a("topic/"+n,`<div class="statline"><span class="kicker">TOPIC / ${n}</span><span class="small">${g.chap.length} 章 · ${g.skills.length} 题</span></div>
+      <h3>${g.title}</h3><p>${g.goal}</p><div class="meta"><span>${done(g.skills)} / ${g.skills.length} 独立完成</span>${icon("next")}</div>`,"tile");
+ }
+ function trackHTML(){
+   const t=db.tracks.find(x=>x.key===track);
+   const copy=t?`<div class="track-copy">${t.steps}<span class="small">验收　${t.passline}</span></div>`:"";
+   return `<div class="tracks" role="group" aria-label="选择学习路线">${[{key:"0",title:"全部"},...db.tracks].map(tr=>`<button data-do="track" data-value="${tr.key}" class="${tr.key===track?"active":""}" aria-pressed="${tr.key===track}">${tr.title}</button>`).join("")}</div>
+     ${copy}<div class="tilegrid">${(t?t.ids:ids).map(tile).join("")}</div>`;
+ }
+ function home(){
+   const dest=last && valid(last)?last:"chapter/0101";
+   return `<div class="hero"><div>
+       <div class="eyebrow">${ids.length} 个专题　/　${counts.chap} 章　/　${counts.all} 道练习</div>
+       <h1>两个人改同一本书，<br>谁的修改会留下？</h1>
+       <p>用浏览器和 Python 做一次双窗口实验。让一个请求发生冲突，再把两份草稿合并，验证重启后数据还在。</p>
+       <div class="btns">${go("chapter/0200","打开综合项目 "+icon("next"),"primary")}${go(dest,last?"继续上次学习":"从网页基础开始","outline")}</div>
+      </div><div class="trace">
+       <div class="trace-head"><i></i><i></i><span>/api/books/17</span></div>
+       <div class="trace-line"><span>读取书目</span><b>GET　200</b></div>
+       <div class="trace-line"><span>甲改书名</span><b>PATCH　200</b></div>
+       <div class="trace-line fail"><span>乙改状态</span><b>PATCH　412</b></div>
+       <button type="button" data-do="why" aria-expanded="false">为什么会出现 412？</button>
+       <div class="trace-foot" id="why" hidden>乙的 If-Match 仍指向旧版本。重新读取，合并草稿后带新版本提交。</div>
+      </div></div>
+      <div class="headrow"><h2>按专题学习</h2><span class="small">每个专题都可单独下载源码</span></div>
+      <div id="paths">${trackHTML()}</div>
+      <div class="headrow"><h2>怎样检查自己会不会用</h2></div>
+      <section class="section prose"><p>读第一遍时先预测输出，再执行。隔天只看题目，改动一个条件，尝试解释失败。之后合上代码，从空目录完成专题末尾的独立验收。保存测试输出或查询结果，比只记住命令更容易发现遗漏。</p>
+      <p>每章开头注明验证方式。实测指完成指定环境中的核心实验，部分实测会标出未实际运行的环节。历史系统按原始论文做推演。练习题中的变式供你自己实现。</p>
+      <p>在目录中搜索关键词或文件名，按斜线键也可打开搜索。阅读、查题、记录与导出代码可以离线完成。首次安装工具、阅读外部文档和访问 GitHub 要联网。</p></section>`;
+ }
+
+
+ function card(d) {
+    const m=done(d.ids);
+    return a("chapter/"+d.id,`<div class="byline"><span class="number">${d.no==="00"?"★":d.no}</span><h3>${escape(d.title)}</h3>${tag(d)}</div>
+    <p>${escape(d.goal)}</p>${d.ids.length?`<p class="small">${m} / ${d.ids.length} 独立完成　·　${d.ids.map(k=>escape(K[k].short)).join(" / ")}</p>`:""}`,"cardrow");
+ }
+ function topic(n){
+   const g=G[n], q=g.quick, d=D[q.id];
+   return `${many?crumbs(["专题 "+n]):""}
+    <div class="eyebrow">TOPIC　${n}　/　${g.chap.length} 章　/　${g.skills.length} 项练习</div>
+    <h1>${g.title}</h1><p class="lead">${g.goal}。</p>
+    <div class="toolbar">${go("chapter/"+g.chap[0],"从第一章开始 "+icon("next"),"primary")}
+    ${zip(n)}${button("topic-random","随机自测","",n)}${ext(g.url,"GitHub 仓库 ↗")}</div>
+    <div class="quick"><h3>先试一次 · ${a("chapter/"+q.id,d.title)}</h3>
+    <p>准备 ${q.tools}，进入 <code>practice/${d.folder}</code>。</p><p>${q.command}</p><p><strong>核对</strong>　${q.result}</p></div>
+    <div class="section prose">${g.intro}</div>
+    <div class="headrow"><h2>章节与验收目标</h2><span class="small">独立完成 ${done(g.skills)} / ${g.skills.length}</span></div>
+    ${(n==="02"?["0200",...g.chap]:g.chap).map(id=>card(D[id])).join("")}
+    <div class="headrow"><h2>独立验收</h2></div>
+    <section class="section prose">${g.test}</section>
+    <div class="headrow"><h2>接着练</h2></div>
+    <div class="flex">${g.after.map(topicLink).join("　·　")}</div>`;
+ }
+ function header(d,section){
+    const g=G[d.topic];
+    const what=d.no==="00"?"综合项目":"第 "+d.no+" 章";
+    const tabs=[["chapter",icon("book")+" 教程"],...(d.ids.length?[["tasks",icon("flag")+" 练习 "+d.ids.length]]:[]),["file",icon("file")+" 文件 "+Object.keys(d.files).length]];
+    return `${crumbs([...(many?[topicLink(d.topic)]:[]),what])}
+    <h1>${escape(d.title)}</h1><p class="lead">${escape(d.goal)}</p>
+    <div class="evidence">${tag(d)}<span>${escape(d.proof)}</span></div>
+    <div class="subnav">${tabs.map(([t,txt])=>a(t+"/"+d.id,txt,t===section?"active":"")).join("")}</div>`;
+ }
+ function pageButtons(id){
+    const d=D[id], g=G[d.topic], i=g.chap.indexOf(id);
+    return `<div class="paging">${i>0?go("chapter/"+g.chap[i-1],icon("back")+" 上一章"):go("topic/"+d.topic,icon("back")+" 专题目录")}
+    ${i+1<g.chap.length?go("chapter/"+g.chap[i+1],"下一章 "+icon("next")):go("topic/"+d.topic,"专题验收 "+icon("next"))}</div>`;
+ }
+ function chapter(id){
+   const d=D[id];
+   return `${header(d,"chapter")}
+     <div class="headrow" style="margin-top:0"><span class="small">工作目录　<code>practice/${d.folder}</code></span>
+     <span class="btns">${zip(d.topic)}${ext(d.url,"GitHub ↗")}</span></div>
+     <article class="section prose" id="article">${d.body}</article>
+     ${d.ids.length?`<div class="headrow"><h2>本章闭卷练习</h2>${go("task/"+d.ids[0],"开始第一题 "+icon("next"),"primary")}</div>${taskList(d)}`:""}
+     ${pageButtons(id)}`;
+ }
+ function taskList(d){
+    return `<div class="recordlines">${d.ids.map((k,i)=>a("task/"+k,
+      `<div class="statline"><span><b class="mono">${String(i+1).padStart(2,"0")}</b>　${escape(K[k].title)} ${mark(k)}</span>${icon("next")}</div><p>${K[k].task}</p>`,"lineitem")).join("")}</div>`;
+ }
+ function tasks(id) {
+   const d=D[id];
+   return `${header(d,"tasks")}<div class="headrow"><h2>先复述，再动手</h2><span class="small">独立完成 ${done(d.ids)} / ${d.ids.length}</span></div>
+    <div class="btns">${go("task/"+d.ids[0],"从第一题开始","primary")}${button("chapter-random","随机一题","",id)}</div>
+    ${taskList(d)}${pageButtons(id)}`;
+ }
+ function codebox(text,label="",file="") {
+   const s=label||"示例";
+   return `<div class="codebox" data-path="${escape(file)}"><div class="codehead"><span>${escape(s)}</span>
+     <button data-do="wrap" type="button" aria-pressed="false">折行</button>
+     <button data-do="copy" type="button">${icon("copy")} 复制</button>
+     ${file?`<button data-do="download" type="button">${icon("download")} 保存</button>`:""}
+     </div><pre tabindex="0" aria-label="${escape(s)}"><code>${escape(text)}</code></pre></div>`;
+ }
+ function fileView(id,selected){
+   const d=D[id], filenames=Object.keys(d.files);
+   const file=filenames.includes(selected)?selected:filenames.find(x=>x[0]!==".")||filenames[0];
+   return `${header(d,"file")}
+   <div class="headrow"><span class="small">目录　<code>practice/${d.folder}</code></span>${zip(d.topic)}</div>
+   <div class="filelist">${filenames.map(f=>a("file/"+id+"/"+f,escape(f),file===f?"active":"")).join("")}</div>
+   ${file?codebox(d.files[file],file,file):"<p>本章没有额外文件。</p>"}
+   <p class="small">保存单个文件时，浏览器可能只保留文件名。导出专题源码可以保留原有目录和相邻章节。</p>${pageButtons(id)}`;
+ }
+ function quizBody(k) {
+   const r=K[k];
+   return `<p>${r.a}</p><p><b>例子</b>${r.e}</p><p><b>辨析</b>${r.h}</p>${links(k)}`;
+ }
+ function populate() {
+   const main=$("content");
+   for(const raw of main.querySelectorAll(".prose pre")) {
+     const c=raw.querySelector("code");
+     const style=c?.className.replace("language-","")||"";
+     raw.outerHTML=codebox(raw.textContent,style);
+   }
+   if(!activeId) return;
+   const d=D[activeId];
+   for(const item of main.querySelectorAll(".file-slot")) {
+     const path=item.dataset.src;
+     item.outerHTML=codebox(d.files[path],path,path);
+   }
+   for(const node of main.querySelectorAll(".point-slot")){
+     const terms=node.dataset.keys.split(/\s+/);
+     node.className="points";
+     node.innerHTML=`<div class="mini">本节相关自测</div><div>${terms.map(k=>a("task/"+k,escape(K[k].short)+ " "+icon("next"),"chip"+(focusKey===k?" spot":""))).join("")}</div>
+     <details><summary>概念速查与原始资料</summary>${terms.map(k=>`<p><b>${escape(K[k].title)}</b>　${K[k].a}</p>${links(k)}`).join("<hr>")}</details>`;
+     if(terms.includes(focusKey)) {
+        node.id="focuspoint";
+        node.querySelector("details").open=true;
+     }
+   }
+ }
+ function selfTest(k){
+    const r=K[k],d=D[r.child],pos=d.ids.indexOf(k);
+    const sameTopic=G[d.topic].skills;
+    const list=mode==="term"&&matches.includes(k)&&($("query").value||$("loc").value||$("which").value)?matches:sameTopic;
+    const i=list.indexOf(k);
+    const note=ledger[k]?.note||"";
+    return `${crumbs([...(many?[topicLink(d.topic)]:[]),a("tasks/"+r.child,"第 "+d.no+" 章练习"),(pos+1)+" / "+d.ids.length])}
+    <div class="eyebrow">独立练习　${escKey(r.child)} ${courseLabel(k)}</div>
+    <h1>${escape(r.title)}</h1>
+    <div class="toolbar">${go("learn/"+k,icon("book")+" 回看对应讲解","slim")}${go("file/"+r.child,icon("file")+" 本章源码","slim")}${go("tasks/"+r.child,"全部本章练习","slim")}</div>
+    <section class="section quizbox"><h2>01　用自己的话解释</h2>
+      <p class="prompt">${r.q}</p><details><summary>查看概念与例子</summary>${quizBody(k)}</details></section>
+    <section class="section quizbox"><h2>02　动手验证</h2>
+      <p class="prompt">${r.task}</p><details><summary>核对做法与结果</summary><p>${r.answer}</p>
+      <p class="small">验证环境与示例见 ${a("chapter/"+d.id,escape(d.title))}。</p></details></section>
+    <div class="nextactions" id="marking">${marking(k)}</div>
+    <details class="notesbox"${note?" open":""}><summary>我的验证记录</summary>
+      <label class="small" for="memo">写下关键命令、预测、实际现象或待查原因。请勿粘贴真实凭据。</label>
+      <textarea rows="4" maxlength="1800" id="memo" placeholder="我改了什么？怎样证明有效？">${escape(note)}</textarea>
+      <p class="small" id="noteHint">${writable?"输入后自动保存在本机。":"当前无法持久保存，请到记录页导出。"}</p>
+    </details>
+    <div class="paging">${i>0?go("task/"+list[i-1],icon("back")+" 上一题"):go("topic/"+d.topic,icon("back")+" 专题目录")}
+    ${button("random","随机一题","slim")}
+    ${i+1<list.length?go("task/"+list[i+1],"下一题 "+icon("next"),"primary"):go("record","查看进度 "+icon("next"),"primary")}</div>`;
+ }
+ function marking(k){
+   const m=state(k);
+   return button("again",icon("flag")+" 再练",m===1?"selected again":"",k)+button("pass",icon("check")+" 独立完成",m===2?"selected":"",k)+
+      (m?button("unmark","清除标记","slim",k):"")+button("next-weak","换一道待练题","slim",k);
+ }
+ function record(){
+   const all=keys.filter(k=>ledger[k]?.note);
+   const retry=flagged();
+   const ordered=[...new Set([...retry,...all])];
+   return `${crumbs(["我的记录"])}<h1>我的复习记录</h1>
+   <p class="lead">${writable?"进度与备注保存在当前浏览器里。不同文件或设备的本地记录可能分开，换设备前请导出。":"当前浏览器无法保存记录。关闭页面前请导出，下次再导入。"}</p>
+   <div class="stats"><div class="statbox"><strong>${done(keys)}</strong><span class="small">独立完成</span></div>
+   <div class="statbox"><strong>${retry.length}</strong><span class="small">需要再练</span></div>
+   <div class="statbox"><strong>${keys.length-done(keys)-retry.length}</strong><span class="small">还未标记</span></div></div>
+   <div class="toolbar">
+     ${button("next-weak",retry.length?"练一道薄弱题":"练一道未完成题","primary")}
+     ${button("export","导出记录") }${button("import","导入记录")}
+     ${last&&valid(last)?go(last,"上次位置"):""}</div>
+   <p class="small">导出文件包含你写的备注。导入只合并本手册中存在的条目，相同条目保留最近一次修改的版本。</p>
+   <div class="headrow"><h2>再练与备注</h2><span class="small">${all.length} 条笔记</span></div>
+   ${ordered.length?`<div class="recordlines">${ordered.map(k=>a("task/"+k,`<div class="byline">${mark(k)}<b>${escape(K[k].title)}</b></div><p>${escape(ledger[k]?.note||plain(K[k].task))}</p>`,"lineitem")).join("")}</div>`:`<div class="empty">做完一道练习后标记「再练」，或写下自己的验证记录，这里就会显示对应条目。</div>`}
+   <div class="headrow"><h2>分专题进度</h2></div>
+   <div class="recordlines">${ids.map(n=>a("topic/"+n,`<div class="statline"><b>${n}　${G[n].title}</b><span>${done(G[n].skills)} / ${G[n].skills.length}</span></div>${bar(G[n].skills)}`,"lineitem")).join("")}</div>`;
+ }
+
+
+ function valid(input) {
+   const [v,k,...parts]=String(input).split("/");
+   if(["home","record"].includes(v))return !k;
+   if(v==="topic")return Object.hasOwn(G,k);
+   if(v==="task"||v==="learn")return Object.hasOwn(K,k);
+   return ["chapter","file","tasks"].includes(v)&&Object.hasOwn(D,k)&&(v!=="tasks"||D[k].ids.length>0);
+ }
+ function navigate(to) {
+    if(!valid(to))to="home";
+    if(location.hash.slice(1)===to)render();
+    else location.hash=to;
+ }
+ function setGlobal(){
+    $("global").innerHTML=a("home",icon("book")+(many?"学习地图":"专题"),view==="home"||view==="topic"?"active":"")+
+        (D["0200"]?a("chapter/0200",icon("project")+"综合项目",activeId==="0200"?"active":""):"")+
+        a("record",icon("progress")+"记录",view==="record"?"active":"");
+ }
+ function render() {
+   let route;
+   try {route=decodeURIComponent(location.hash.slice(1))}catch{route=""}
+   if(!valid(route))route="home";
+   const [v,k,...tail]=route.split("/");
+   view=v;current=k||"";
+   activeId=["learn","task"].includes(v)?K[k].child:["chapter","file","tasks"].includes(v)?k:"";
+   focusKey=["learn","task"].includes(v)?k:"";
+   if(activeId) {last=route;store(local+".last",route)}
+   if(v==="task"&&mode==="chap"&&!$("query").value)mode="term";
+   if(v==="topic"&&!$("query").value&&!$("loc").value){mode="chap";$("which").value=many?k:""}
+   if(v==="home"&&!$("query").value&&!$("loc").value){mode="chap";$("which").value=""}
+   if(activeId&&$("which").value&&$("which").value!==D[activeId].topic)$("which").value="";
+   toggleSide(false);setGlobal();list(true);
+   const page=$("content");
+   let display;
+   if(v==="home") display=many?home():topic(ids[0]);
+   else if(v==="record")display=record();
+   else if(v==="topic")display=topic(k);
+   else if(v==="tasks")display=tasks(k);
+   else if(v==="file")display=fileView(k,tail.join("/"));
+   else if(v==="task")display=selfTest(k);
+   else display=chapter(activeId);
+   page.innerHTML=display+`<footer class="foot"><span>离线手册　·　进度${writable?"保存在本机":"仅在本次打开时有效"}</span><span>${ext(db.main,"GitHub 总目录 ↗")}　·　<button data-do="print" type="button">打印本页</button></span></footer>`;
+   populate();
+   document.title=(v==="home"&&many?"Web 开发实战复习手册":page.querySelector("h1")?.textContent+" · Web 开发实战");
+   page.focus({preventScroll:true});
+   window.scrollTo(0,0);
+   if(v==="learn") {
+     const point=$("focuspoint");
+     if(point) {
+       const prev=point.previousElementSibling;
+       const target=prev?.tagName==="H2"?prev:point;
+       target.scrollIntoView({block:"start"});
+     }
+   }
+ }
+ const fileSave=(data,name,type)=>{
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const link=document.createElement("a");
+    link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+ };
+ function saveZip(n) {
+   const data=atob(G[n].zip);
+   const bytes=Uint8Array.from(data,s=>s.charCodeAt(0));
+   fileSave(bytes,G[n].repo+"-practice.zip","application/zip");
+ }
+ async function copy(code){
+   const text=code.textContent;
+   try{await navigator.clipboard.writeText(text);ping("已复制");return}catch{}
+   const selection=getSelection();
+   const range=document.createRange();range.selectNodeContents(code);
+   selection.removeAllRanges();selection.addRange(range);
+   let ok=false;try{ok=document.execCommand("copy")}catch{}
+   if(ok)selection.removeAllRanges();
+   ping(ok?"已复制":"已选中代码，请按 Ctrl / ⌘ + C 复制");
+ }
+ function pick(arr,avoid=""){
+    const other=arr.filter(k=>k!==avoid);
+    const available=other.length?other:arr;
+    if(!available.length)return ping("没有可选题目");
+    navigate("task/"+available[Math.floor(Math.random()*available.length)]);
+ }
+ function updateMark(cmd,k){
+    const next=cmd==="pass"?2:cmd==="again"?1:0;
+    ledger[k]={...(ledger[k]||{}),mark:next,time:Date.now()};
+    if(!next&&!ledger[k].note)delete ledger[k];
+    save();list();$("marking").innerHTML=marking(k);
+    ping(next===1?"已加入再练列表":next===2?"已标记为独立完成":"已清除标记");
+ }
+ $("content").addEventListener("input",e=>{
+   if(e.target.id!=="memo" || view!=="task")return;
+   ledger[focusKey]={mark:state(focusKey),note:e.target.value,time:Date.now()};
+   if(!ledger[focusKey].note&&!ledger[focusKey].mark)delete ledger[focusKey];
+   $("noteHint").textContent=save()?"已保存在本机。":"仅在本次打开时保留，请到记录页导出。";
+ });
+ $("upload").onchange=async e=>{
+   const f=e.target.files?.[0];e.target.value="";
+   if(!f)return;
+   try{
+     if(f.size>4000000)throw Error();
+     const data=JSON.parse(await f.text());
+     if(data.schema!=="web-study-v3"||!data.entries||typeof data.entries!=="object")throw Error();
+     const allowed=cleanLedger(data.entries);let n=0;
+     for(const [k,x] of Object.entries(allowed)){
+        if(!ledger[k]||x.time>=(ledger[k].time||0)){ledger[k]=x;n++}
+     }
+     save();render();ping("已合并 "+n+" 条较新的记录");
+   }catch{ping("未导入。请选择本手册导出的有效 JSON 文件。")}
+ };
+ document.addEventListener("click",e=>{
+   const link=e.target.closest('a[href^="#"]');
+   if(link&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey) {
+      if(link.getAttribute("href")==="#content"){e.preventDefault();$("content").focus();return}
+      if(link.hash===location.hash){e.preventDefault();render()}
+      return;
+   }
+   const b=e.target.closest("[data-do]");
+   if(!b)return;
+   const key=b.dataset.value, cmd=b.dataset.do;
+   const box=b.closest(".codebox");
+   if(cmd==="reset")reset();
+   else if(cmd==="why"){
+      $("why").hidden=!$("why").hidden;
+      b.setAttribute("aria-expanded",String(!$("why").hidden));
+      b.textContent=$("why").hidden?"为什么会出现 412？":"收起解释";
+   }else if(cmd==="track"){
+      track=key;$("paths").innerHTML=trackHTML();
+      $("paths").querySelector("button.active")?.focus({preventScroll:true});
+   }else if(cmd==="print")window.print();
+   else if(cmd==="zip")saveZip(key);
+   else if(cmd==="copy")copy(box.querySelector("code"));
+   else if(cmd==="download"){
+      const file=box.dataset.path;
+      if(activeId && Object.hasOwn(D[activeId].files,file))fileSave(D[activeId].files[file],file.split("/").at(-1),"application/octet-stream");
+   }else if(cmd==="wrap"){
+      const wrap=box.querySelector("pre").classList.toggle("wrap");
+      b.textContent=wrap?"不折行":"折行";b.setAttribute("aria-pressed",String(wrap));
+   }else if(cmd==="random")pick(keys,focusKey);
+   else if(cmd==="topic-random")pick(G[key].skills);
+   else if(cmd==="chapter-random")pick(D[key].ids);
+   else if(["pass","again","unmark"].includes(cmd))updateMark(cmd,key);
+   else if(cmd==="next-weak"){
+      const rest=keys.filter(k=>state(k)!==2&&k!==focusKey);
+      const weak=rest.filter(k=>state(k)===1);
+      if(weak.length)pick(weak);else if(rest.length)pick(rest);
+      else ping("没有其他待练题，可以查看记录或重新自测。");
+   }else if(cmd==="export")fileSave(JSON.stringify({schema:"web-study-v3",entries:ledger},null,2),"web-study-progress.json","application/json");
+   else if(cmd==="import")$("upload").click();
+ });
+ document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&$("sidebar").classList.contains("open")){toggleSide(false);$("drawer").focus();return}
+    if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest("input,select,textarea"))return;
+    if(e.key==="/"){e.preventDefault();if(phone.matches)toggleSide(true);$("query").focus();$("query").select()}
+ });
+ window.addEventListener("hashchange",render);
+ history.scrollRestoration="manual";
+ render();
+})();
+</script>
+</body>
+</html>

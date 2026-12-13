@@ -6,6 +6,17 @@
 
 **实测**　Hadoop 3.5.0、JDK 17、Python 3。真实 HDFS 单节点 NameNode 和 DataNode，Streaming 本地执行，逐行比对三行结果。未启用 YARN
 
+<details>
+<summary>本章文件 · 5 份</summary>
+
+- [access.tsv](access.tsv)
+- [expected.tsv](expected.tsv)
+- [mapper.py](mapper.py)
+- [reducer.py](reducer.py)
+- [run.sh](run.sh)
+
+</details>
+
 ## 先用管道解题
 
 <a id="learn-d0702"></a>
@@ -15,7 +26,7 @@
 
 **MapReduce**　MapReduce 是批处理编程模型。Map 将输入转换为中间键值对，框架在 Shuffle 阶段把相同键的数据归组，Reduce 处理每组并生成结果。
 
-[Google Research](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/)　·　[hadoop.apache.org](https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html)
+[Google Research](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/)　·　[hadoop.apache.org](https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html)　·　[独立练习](#try-d0702)
 
 </details>
 
@@ -82,7 +93,7 @@ Map 产生 `用户 → (1,字节)`。Shuffle 按 key 分区，使相同用户进
 
 **Apache Hadoop**　Hadoop 提供一组分布式基础组件。HDFS 负责存储文件，YARN 管理集群资源并调度作业，Hadoop MapReduce 负责并行批处理。
 
-[hadoop.apache.org · 1](https://hadoop.apache.org/)　·　[hadoop.apache.org · 2](https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html)
+[hadoop.apache.org · 1](https://hadoop.apache.org/)　·　[hadoop.apache.org · 2](https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html)　·　[独立练习](#try-d0704)
 
 </details>
 
@@ -191,6 +202,40 @@ echo "OK: output matches expected.tsv"
 把状态 304 也计为一次成功但只计 0 字节。加一条 alice 的 304，alice 应得到 4 和 450。再给 alice 多加一条 404，聚合不得改变。改成两个 reducer 后，比较结果前要按键排序，不要依赖各 part 文件的输出次序。
 
 [论文](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/) · [HDFS 设计](https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html) · [单节点](https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-common/SingleCluster.html) · [Streaming](https://hadoop.apache.org/docs/r3.5.0/hadoop-streaming/HadoopStreaming.html) · [MapReduce 教程](https://hadoop.apache.org/docs/r3.5.0/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html)
+
+## 分项练习
+
+先合上示例，完成下列改写或推演，再展开核对。每次保留一份能证明结果的记录，例如测试输出、前后对照或时序图。
+
+<a id="try-d0702"></a>
+
+### MapReduce
+
+把访问日志拆成两批，各自先做局部合并再全局相加。为什么不能直接把各批的平均响应大小再平均？
+
+<details>
+<summary>核对做法与结果</summary>
+
+每个有效记录映射为用户和 (1,字节数)，按键分别合并计数与总量。alice 最终为 3、450，平均 150。批量不等大时必须用总字节除以总次数。
+
+[回看讲解](#learn-d0702)
+
+</details>
+
+<a id="try-d0704"></a>
+
+### Apache Hadoop
+
+先用本机管道再用 Hadoop Streaming 处理同一份访问日志，证明输出经过 HDFS。
+
+<details>
+<summary>核对做法与结果</summary>
+
+检查 NameNode 与 DataNode 的本机练习状态，核对输入文件、输出 part 文件与 expected.tsv。将结果排序后逐行比较。HDFS 存储与 LocalRunner 计算是两个维度，不据此推断多节点调度。
+
+[回看讲解](#learn-d0704)
+
+</details>
 
 ---
 

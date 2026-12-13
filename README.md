@@ -4,7 +4,17 @@
 
 先用 Python 运行第 01 章和第 02 章的管道，不需要集群。准备好隔离 Linux 环境再完成单节点 HDFS、HBase、Spark 与 TensorFlow。02、03 用 JDK 17，04 用 JDK 21，Python 示例在 3.12 下验证。每章有独立输入，可以分开完成。完整路线建议按 01 → 02 → 04 → 05，再用 03 保存和查询修正后的特征。
 
-[下载源码与笔记 ZIP](https://github.com/BuiltByChance/bigdata-compute-practice/archive/refs/heads/main.zip)　·　[按词查找](practice/index.md)　·　[闭卷自测](practice/quiz.md)　·　[系列目录](https://github.com/BuiltByChance/web-protocols-review)
+[下载源码与笔记 ZIP](https://github.com/BuiltByChance/bigdata-compute-practice/archive/refs/heads/main.zip)　·　[按词查找](practice/index.md)　·　[闭卷自测](practice/quiz.md)　·　[离线阅读](https://github.com/BuiltByChance/bigdata-compute-practice/raw/refs/heads/main/workshop.html)　·　[18 个专题总目录](https://github.com/BuiltByChance/web-protocols-review/blob/main/WORKSHOPS.md)
+
+**5 章 · 9 个条目 · 9 道分项练习与对应解法 · 1 项综合验收**
+
+## 第一次动手
+
+从仓库下载 ZIP 并解压。准备 Python 3，进入 [practice/01-models](practice/01-models/README.md)。
+
+`python models.py`
+
+**通过条件**　预测跨块位置和两次截点读数，再核对计算结果。
 
 ## 从访问日志得到聚合特征，再交给张量计算
 
@@ -29,3 +39,11 @@
 ## 怎样核对
 
 每章开头注明实际验证的环境和边界。章内可展开概念回顾和原始资料。示例使用练习数据，真实系统还需根据版本、权限、容量与部署环境核对。
+
+**离线复习**　解压后打开 `workshop.html`，可按关键词找讲解、复制代码、做题并在本机记录进度。首次装依赖和查阅外部资料可能需要网络。
+
+## 接着练
+
+[12　关系型、文档型与分布式数据库](https://github.com/BuiltByChance/data-systems-review)　·　[17　服务监控、日志与前端观测](https://github.com/BuiltByChance/observability-practice)
+
+[跨专题总目录](https://github.com/BuiltByChance/web-protocols-review/blob/main/WORKSHOPS.md)　·　[双窗口综合项目](https://github.com/BuiltByChance/web-protocols-review/blob/main/practice/project/README.md)

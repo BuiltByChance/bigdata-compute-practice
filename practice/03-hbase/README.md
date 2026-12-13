@@ -6,6 +6,13 @@
 
 **实测**　HBase 2.6.7 Hadoop 3 二进制包、JDK 17、单机本地文件系统。建表、写入、读两个版本、区间和前缀扫描
 
+<details>
+<summary>本章文件 · 1 份</summary>
+
+- [visits.hbase](visits.hbase)
+
+</details>
+
 <a id="learn-d0705"></a>
 
 <details>
@@ -13,7 +20,7 @@
 
 **Apache HBase**　HBase 是受 Bigtable 启发的分布式宽列数据库，常用 HDFS 存储底层文件。行按行键字典序组织，连续的行键范围由不同 Region 管理。
 
-[hbase.apache.org](https://hbase.apache.org/book.html)
+[hbase.apache.org](https://hbase.apache.org/book.html)　·　[独立练习](#try-d0705)
 
 </details>
 
@@ -66,6 +73,25 @@ exit
 重复运行时若 create 报表已存在，保留表并跳过建表，或更换整套练习表名。若 shell 报无法连接，先确认是在同一网络环境、使用相同配置，并检查 Master 是否已完成初始化。退出 shell 并停止自己启动的前台进程。
 
 [HBase 手册与 Shell](https://hbase.apache.org/book.html) · [运行模式](https://hbase.apache.org/docs/configuration/hbase-run-models)
+
+## 分项练习
+
+先合上示例，完成下列改写或推演，再展开核对。每次保留一份能证明结果的记录，例如测试输出、前后对照或时序图。
+
+<a id="try-d0705"></a>
+
+### Apache HBase
+
+在 HBase 读取 alice 第一天 m:views 的两个版本，再扫描她连续两天的最新值。
+
+<details>
+<summary>核对做法与结果</summary>
+
+列族保留版本数要足够，get 指定 VERSIONS 能看到 2000 时的 3 与 1000 时的 2。scan 的起止行针对行键，得到两行各一个最新值。列族、限定符与业务日期各有不同职责。
+
+[回看讲解](#learn-d0705)
+
+</details>
 
 ---
 

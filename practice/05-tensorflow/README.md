@@ -6,6 +6,15 @@
 
 **实测**　TensorFlow CPU 2.22.0、Python 3.12。直接读取上章 Spark 输出，检查形状、第一步梯度、损失下降与新样本分数
 
+<details>
+<summary>本章文件 · 3 份</summary>
+
+- [features.tsv](features.tsv)
+- [requirements.txt](requirements.txt)
+- [train.py](train.py)
+
+</details>
+
 <a id="learn-d0803"></a><a id="learn-d0804"></a>
 
 <details>
@@ -13,11 +22,11 @@
 
 **张量（Tensor）**　稠密张量是同一种数据类型的多维数组。秩表示轴的数量，形状列出各轴的长度。输入约定明确了每个轴表达的业务含义。
 
-[tensorflow.org](https://www.tensorflow.org/guide/tensor)
+[tensorflow.org](https://www.tensorflow.org/guide/tensor)　·　[独立练习](#try-d0803)
 
 **TensorFlow**　TensorFlow 支持张量计算与自动微分。训练时用 `tf.GradientTape` 记录涉及被跟踪变量的计算，随后求出损失对各变量的梯度，优化器再据此更新参数。
 
-[tensorflow.org](https://www.tensorflow.org/guide/autodiff)
+[tensorflow.org](https://www.tensorflow.org/guide/autodiff)　·　[独立练习](#try-d0804)
 
 </details>
 
@@ -103,6 +112,40 @@ assert final < initial / 1000 and abs(score - 7) < .05
 **延伸**　将目标改为 `2 × 次数 + 百字节数 + 1`，新增标量 bias，预测改为 `tf.matmul(x, w) + bias`。用 `tape.gradient(value, [w, bias])` 一次求两个梯度并更新。新增多组独立样本后再检验拟合。若训练真实模型，标签要独立测量，留出验证数据，避免把答案或未来数据直接塞进特征。
 
 [安装方法](https://www.tensorflow.org/install/pip) · [张量指南](https://www.tensorflow.org/guide/tensor) · [自动微分](https://www.tensorflow.org/guide/autodiff)
+
+## 分项练习
+
+先合上示例，完成下列改写或推演，再展开核对。每次保留一份能证明结果的记录，例如测试输出、前后对照或时序图。
+
+<a id="try-d0803"></a>
+
+### 张量（Tensor）
+
+把 x[:, :1] 改为 x[:, 0]，手算它与另一个形状为 [3,1] 的列相加会得到什么形状。
+
+<details>
+<summary>核对做法与结果</summary>
+
+切片保留列轴时是 [3,1]，单索引变成 [3]。后者与 [3,1] 按广播会形成 [3,3]，损失仍可能是标量而含义已错。先在逐元素误差前断言预测和标签形状相同。
+
+[回看讲解](#learn-d0803)
+
+</details>
+
+<a id="try-d0804"></a>
+
+### TensorFlow
+
+给生成标签的公式增加偏置 1，让 TensorFlow 同时训练权重和偏置。新输入 [2,3] 应趋向多少？
+
+<details>
+<summary>核对做法与结果</summary>
+
+在 GradientTape 记录的算式中加入可训练 bias，分别取得并更新两个梯度。目标为 2×2+3+1=8。重新制定收敛阈值和测试步数，检查损失趋势。合成标签的拟合不能证明真实预测能力。
+
+[回看讲解](#learn-d0804)
+
+</details>
 
 ---
 

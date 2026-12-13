@@ -6,6 +6,13 @@
 
 **原理推演**　依据 Google 的 GFS 与 Bigtable 论文。Python 小模型已运行，未运行 Google 内部系统，未连接托管 Bigtable
 
+<details>
+<summary>本章文件 · 1 份</summary>
+
+- [models.py](models.py)
+
+</details>
+
 ## 任务一，读文件的一个区间
 
 <a id="learn-d0701"></a>
@@ -15,7 +22,7 @@
 
 **Google 文件系统（GFS，Google File System）**　Google 的 GFS 论文描述了面向大文件的分布式存储。主节点管理元数据，文件切为大块，块服务器在多台机器保存副本来应对故障。
 
-[Google Research](https://research.google/pubs/the-google-file-system/)
+[Google Research](https://research.google/pubs/the-google-file-system/)　·　[独立练习](#try-d0701)
 
 </details>
 
@@ -41,7 +48,7 @@
 
 **Google Bigtable**　原始 Bigtable 论文把数据表示为稀疏、有序的多维映射。行键、列标识和时间戳共同定位单元版本，相邻行键有利于连续范围读取。
 
-[Google Research](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/)　·　[docs.cloud.google.com](https://docs.cloud.google.com/bigtable/docs/schema-design)
+[Google Research](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/)　·　[docs.cloud.google.com](https://docs.cloud.google.com/bigtable/docs/schema-design)　·　[独立练习](#try-d0703)
 
 </details>
 
@@ -106,6 +113,40 @@ for cutoff in [1500, 4000]:
 <summary>展开核对</summary>
 
 块 1 读末尾 1 字节，块 2 读完整 8 字节，块 3 读开头 1 字节。12 月 3 日正好等于排他上界，不会进入结果。尝试删掉行键日期中的前导零，用 2 日和 10 日观察字符串排序为什么出错。
+
+</details>
+
+## 分项练习
+
+先合上示例，完成下列改写或推演，再展开核对。每次保留一份能证明结果的记录，例如测试输出、前后对照或时序图。
+
+<a id="try-d0701"></a>
+
+### Google 文件系统（GFS，Google File System）
+
+仍用 8 字节教学块，画出读取半开区间 [7,18) 要向哪些块取多少字节。遇到副本失联应该保留哪些信息？
+
+<details>
+<summary>核对做法与结果</summary>
+
+依次为 (0,7,1)、(1,0,8)、(2,0,2)，长度合计 11。区分从主控获取块元数据与向副本读数据。失败时保留范围和已核验的位置，重新确定有效副本。教学块大小不能当成论文中的实际配置。
+
+[回看讲解](#learn-d0701)
+
+</details>
+
+<a id="try-d0703"></a>
+
+### Google Bigtable
+
+为 alice 的同一业务日写入两版访问数，再写次日访问数。怎样分别取历史修订和日期范围？
+
+<details>
+<summary>核对做法与结果</summary>
+
+行键是用户加固定宽度日期，列为 m:views，时间戳选择同一单元的版本。较早的可见版本为 2，较晚为 3。扫描两个业务日可取 3、1，排他上界不能把下一天也算进来。
+
+[回看讲解](#learn-d0703)
 
 </details>
 
