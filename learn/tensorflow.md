@@ -104,6 +104,25 @@ for step in range(350):
 
 [TensorFlow 安装](https://www.tensorflow.org/install/pip)　·　[自动求导的说明](https://www.tensorflow.org/guide/autodiff)　·　[GradientTape](https://www.tensorflow.org/api_docs/python/tf/GradientTape)　·　[可训练变量](https://www.tensorflow.org/api_docs/python/tf/Variable)
 
+## 换个情况，自己判断
+
+TensorFlow 训练中 w 初值为 0，算出的梯度是 −24。执行 w.assign&#95;sub(0.1 &#42; gradient)，更新后 w 是多少？
+
+- **A**　2.4 左右
+- **B**　−2.4 左右
+- **C**　24 左右
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 A。** assign&#95;sub 从当前值减去给定量。0 减去负的 2.4，参数向正方向移动。
+
+**如果你选了 B**　这是乘以学习率后的梯度，还要从旧权重中减去它。
+
+**如果你选了 C**　方向虽然对了，但漏掉了学习率 0.1 对这次改动幅度的缩放。
+
+</details>
+
 ---
 
 **继续动手**　[TensorFlow 从三个用户的特征学回已知公式](../practice/05-tensorflow/README.md)　·　[独立完成一道变式](../practice/05-tensorflow/README.md#try-d0804)

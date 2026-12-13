@@ -61,6 +61,25 @@ scan 扫描一段行。起点包含 01，终点排除 03，因此本次得到 01
 
 [HBase 参考手册](https://hbase.apache.org/book.html)　·　[HBase 运行模式](https://hbase.apache.org/docs/configuration/hbase-run-models)
 
+## 换个情况，自己判断
+
+同一行同一列允许保留 3 个版本。先 put 值 4、时间戳 3000，后 put 值 9、时间戳 2000。get 只取最新一版，会读到什么？
+
+- **A**　13
+- **B**　4
+- **C**　9
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 B。** 在本例中按版本时间戳选最新，3000 大于 2000。最后到达的写入可以带着较早的版本。
+
+**如果你选了 A**　写两个版本并不会自动把内容相加。要做求和必须明确指定计算规则。
+
+**如果你选了 C**　这是最后输入的值，给它的时间戳却更小。区分操作到达顺序和版本顺序。
+
+</details>
+
 ---
 
 **继续动手**　[HBase 用行键查连续两天，用版本查修正前的数值](../practice/03-hbase/README.md)　·　[独立完成一道变式](../practice/03-hbase/README.md#try-d0705)

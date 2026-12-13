@@ -72,6 +72,25 @@ with SparkContext(conf=conf) as sc:
 
 [Spark RDD 编程指南](https://spark.apache.org/docs/latest/rdd-programming-guide.html)　·　[Spark SQL 与 DataFrame](https://spark.apache.org/docs/latest/sql-getting-started.html)
 
+## 换个情况，自己判断
+
+Spark 先筛掉失败请求，再从成功请求计算人数和总字节数。两项统计反复使用同一批筛选结果，怎样减少重复计算？
+
+- **A**　只把变量名字缩短，系统就能记住全部分区结果
+- **B**　先把所有原始日志收集到一台机器上再开始筛选
+- **C**　缓存经常复用的中间结果，最后一次统计后再释放
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 C。** 两项统计能在可用时重用已计算的分区。是否有收益还要结合数据大小和内存压力测量。
+
+**如果你选了 A**　名字长短影响阅读，数据是否保留由持久化和运行环境等因素决定。
+
+**如果你选了 B**　这样会把原本可分散的工作压给驱动端，大量数据可能装不下。
+
+</details>
+
 ---
 
 **继续动手**　[Spark 用两份分区计算用户特征并复用中间结果](../practice/04-spark/README.md)　·　[独立完成一道变式](../practice/04-spark/README.md#try-d0801)

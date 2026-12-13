@@ -65,6 +65,25 @@ print(result)
 
 [Google Research 论文入口](https://research.google/pubs/the-google-file-system/)　·　[原论文第 2、3 节](https://storage.googleapis.com/gweb-research2023-media/pubtools/4446.pdf)
 
+## 换个情况，自己判断
+
+按缩小模型每块 8 字节，块号从 0 起。从文件偏移 7 读取 4 个字节，文件足够长。要读哪几块？
+
+- **A**　全在块 1，因为偏移 7 是下一块的起点
+- **B**　块 0 末尾 1 字节，块 1 开头 3 字节
+- **C**　全在块 0，因为只读 4 字节，小于块大小
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 B。** 要读偏移 7、8、9、10。第一块只覆盖 0 到 7，所以跨过一次边界。
+
+**如果你选了 A**　按零起算时，第 8 个字节的偏移是 7，下一块从偏移 8 开始。
+
+**如果你选了 C**　读取长度小也可能跨块。还要看起点离当前块末尾多远。
+
+</details>
+
 ---
 
 **继续动手**　[读日志文件和查某个人的历史，各需要什么索引](../practice/01-models/README.md)　·　[独立完成一道变式](../practice/01-models/README.md#try-d0701)

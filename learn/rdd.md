@@ -56,6 +56,25 @@ RDD 是 Resilient Distributed Dataset，常译为弹性分布式数据集。先�
 
 [RDD 转换、行动和持久化](https://spark.apache.org/docs/latest/rdd-programming-guide.html)　·　[reduceByKey 的合并要求](https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.RDD.reduceByKey.html)
 
+## 换个情况，自己判断
+
+写了 rows.map(转换函数) 得到 nextRows，没有缓存也没有后续动作。为什么还看不到所有转换后的数据？
+
+- **A**　map 先描述转换规则，用 take(2) 触发取样
+- **B**　它已经把 rows 原地全部改写了，直接查看原变量即可
+- **C**　只有把分区数改成 1，转换函数才允许执行
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 A。** RDD 的转换通常按需执行。动作提出具体结果需求后，Spark 才调度所需计算。
+
+**如果你选了 B**　转换会生成新的 RDD 描述，原本的 rows 保持原有含义。
+
+**如果你选了 C**　map 可以作用于多个分区。决定是否启动计算的关键在于下游需要什么结果。
+
+</details>
+
 ---
 
 **继续动手**　[Spark 用两份分区计算用户特征并复用中间结果](../practice/04-spark/README.md)　·　[独立完成一道变式](../practice/04-spark/README.md#try-d0802)

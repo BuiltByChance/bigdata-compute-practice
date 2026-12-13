@@ -85,6 +85,25 @@ print("right", right.shape, right.numpy())
 
 [TensorFlow 张量、形状和广播](https://www.tensorflow.org/guide/tensor)　·　[矩阵乘法](https://www.tensorflow.org/api_docs/python/tf/linalg/matmul)
 
+## 换个情况，自己判断
+
+输入张量是 3 行 2 列，每行一个人、每列一个指标。每人要按两个权重算出一个分数。右侧权重矩阵应是什么形状？
+
+- **A**　2 行 1 列
+- **B**　1 行 2 列
+- **C**　3 行 1 列
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 A。** 矩阵乘法要求中间维度对齐。3×2 乘 2×1 得到 3×1，正好每个人一个分数。
+
+**如果你选了 B**　两个权重都有，但方向错了。左边的 2 列无法和右边的 1 行配对。
+
+**如果你选了 C**　3 是样本数。需要给两个指标配权重，因此右侧第一维要对上 2。
+
+</details>
+
 ---
 
 **继续动手**　[TensorFlow 从三个用户的特征学回已知公式](../practice/05-tensorflow/README.md)　·　[独立完成一道变式](../practice/05-tensorflow/README.md#try-d0803)

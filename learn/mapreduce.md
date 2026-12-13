@@ -82,6 +82,25 @@ Alice 的头两条平均 125，剩下一条平均 200，直接平均是 162.5。
 
 [MapReduce 原论文](https://storage.googleapis.com/gweb-research2023-media/pubtools/4449.pdf)　·　[Python groupby 的相邻分组规则](https://docs.python.org/3/library/itertools.html#itertools.groupby)
 
+## 换个情况，自己判断
+
+两份日志里都有 alice。希望最后每位用户只有一行统计，映射阶段先按什么作为中间键？
+
+- **A**　原文件的行号
+- **B**　用户标识
+- **C**　每次传输的字节数
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 B。** 归组会把键相同的中间记录聚到一起，汇总时就能同时看见用户在不同输入片段里的数据。
+
+**如果你选了 A**　同一用户的不同访问往往在多行，用行号分组会把这些访问拆散。
+
+**如果你选了 C**　字节数是要累计的量。按它分组会把传输量相同的不同用户混到一起。
+
+</details>
+
 ---
 
 **继续动手**　[Hadoop 用 HDFS 存日志，让 MapReduce 按用户汇总](../practice/02-hadoop/README.md)　·　[独立完成一道变式](../practice/02-hadoop/README.md#try-d0702)

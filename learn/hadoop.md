@@ -80,6 +80,25 @@ Streaming 可以用能读标准输入、写标准输出的程序当 mapper 与 r
 
 [HDFS 架构](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html)　·　[Hadoop Streaming](https://hadoop.apache.org/docs/stable/hadoop-streaming/HadoopStreaming.html)　·　[YARN](https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/YARN.html)
 
+## 换个情况，自己判断
+
+已经把本机 access.tsv 上传到 HDFS 的 /logs。之后只改本机文件，作业仍读取 HDFS 原路径。为什么输出没变？
+
+- **A**　Hadoop 会把每次新增的最后一行自动丢掉
+- **B**　输入仍是之前上传的副本，需要把新输入交给作业再重跑
+- **C**　只要本地文件名相同，HDFS 必定已同步，错误只可能在汇总公式
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 B。** 上传建立了另一份数据。核对 HDFS 的实际输入内容，给下一次运行选择新的输入与输出路径。
+
+**如果你选了 A**　没有规则要求忽略最后一行。先确认那条记录是否出现在程序实际读取的文件中。
+
+**如果你选了 C**　普通上传不会持续监视本地文件变化。输入源还没排查完就不能锁定公式。
+
+</details>
+
 ---
 
 **继续动手**　[Hadoop 用 HDFS 存日志，让 MapReduce 按用户汇总](../practice/02-hadoop/README.md)　·　[独立完成一道变式](../practice/02-hadoop/README.md#try-d0704)

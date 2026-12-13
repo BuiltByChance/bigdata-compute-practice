@@ -69,6 +69,25 @@ look(4000)
 
 [Bigtable 原始论文](https://storage.googleapis.com/gweb-research2023-media/pubtools/4443.pdf)　·　[云产品的表与行键设计](https://docs.cloud.google.com/bigtable/docs/schema-design)
 
+## 换个情况，自己判断
+
+一天访问数先保存 2，修正为 3，第二天最新值是 1。按 Bigtable 模型计算两天最新总数，应得到几次？
+
+- **A**　6
+- **B**　1
+- **C**　4
+
+<details>
+<summary>选好了，再看每种说法的理由</summary>
+
+**选 C。** 按业务日期区分两行，每行只取访问数最新的一版。第一天用 3，第二天用 1。
+
+**如果你选了 A**　把更正前的 2 和更正后的 3 都加了进去。两个版本描述的是同一天的同一个指标。
+
+**如果你选了 B**　这只选了所有时间中最晚的一笔。要先分行，再选择各自的最新版本。
+
+</details>
+
 ---
 
 **继续动手**　[读日志文件和查某个人的历史，各需要什么索引](../practice/01-models/README.md)　·　[独立完成一道变式](../practice/01-models/README.md#try-d0703)
