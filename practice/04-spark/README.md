@@ -1,6 +1,6 @@
 # 04　Spark 用两份分区计算用户特征并复用中间结果
 
-[← 上一章](../03-hbase/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-04)　·　[下一章 →](../05-tensorflow/README.md)
+[← 上一章](../03-hbase/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-04)　·　[下一章 →](../05-tensorflow/README.md)
 
 **验收目标**　能写一组 RDD 转换和行动操作，读懂 shuffle，计算请求数与字节总量，并给下一章输出三行特征。
 
@@ -16,6 +16,8 @@
 </details>
 
 <a id="learn-d0801"></a><a id="learn-d0802"></a>
+
+**先读懂这一步**　[Apache Spark](../../learn/spark.md)　·　[弹性分布式数据集](../../learn/rdd.md)
 
 <details>
 <summary>先修回顾与原始资料 · Apache Spark / 弹性分布式数据集</summary>
@@ -143,4 +145,4 @@ Spark 只处理状态为 200 的请求。预先手算聚合结果，然后多加
 
 ---
 
-[← 上一章](../03-hbase/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-04)　·　[下一章 →](../05-tensorflow/README.md)
+[← 上一章](../03-hbase/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-04)　·　[下一章 →](../05-tensorflow/README.md)

@@ -1,6 +1,6 @@
 # 05　TensorFlow 从三个用户的特征学回已知公式
 
-[← 上一章](../04-spark/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-05)
+[← 上一章](../04-spark/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-05)
 
 **验收目标**　能给张量每个轴命名，用 GradientTape 完成训练循环，识别广播导致的静默错误。
 
@@ -16,6 +16,8 @@
 </details>
 
 <a id="learn-d0803"></a><a id="learn-d0804"></a>
+
+**先读懂这一步**　[张量](../../learn/tensor.md)　·　[TensorFlow](../../learn/tensorflow.md)
 
 <details>
 <summary>先修回顾与原始资料 · 张量 / TensorFlow</summary>
@@ -149,4 +151,4 @@ assert final < initial / 1000 and abs(score - 7) < .05
 
 ---
 
-[← 上一章](../04-spark/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-05)
+[← 上一章](../04-spark/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-05)

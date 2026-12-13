@@ -1,6 +1,6 @@
 # 03　HBase 用行键查连续两天，用版本查修正前的数值
 
-[← 上一章](../02-hadoop/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-03)　·　[下一章 →](../04-spark/README.md)
+[← 上一章](../02-hadoop/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-03)　·　[下一章 →](../04-spark/README.md)
 
 **验收目标**　能设计行键、列族和限定符，用 get 与 scan 证明时间版本和行范围是两个维度。
 
@@ -14,6 +14,8 @@
 </details>
 
 <a id="learn-d0705"></a>
+
+**先读懂这一步**　[Apache HBase](../../learn/hbase.md)
 
 <details>
 <summary>先修回顾与原始资料 · Apache HBase</summary>
@@ -95,4 +97,4 @@ exit
 
 ---
 
-[← 上一章](../02-hadoop/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-03)　·　[下一章 →](../04-spark/README.md)
+[← 上一章](../02-hadoop/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-03)　·　[下一章 →](../04-spark/README.md)

@@ -1,6 +1,6 @@
 # 02　Hadoop 用 HDFS 存日志，让 MapReduce 按用户汇总
 
-[← 上一章](../01-models/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-02)　·　[下一章 →](../03-hbase/README.md)
+[← 上一章](../01-models/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-02)　·　[下一章 →](../03-hbase/README.md)
 
 **验收目标**　能编写 mapper 和 reducer，解释归组、排序及局部合并的条件，向空 HDFS 写文件并核对作业输出。
 
@@ -20,6 +20,8 @@
 ## 先用管道解题
 
 <a id="learn-d0702"></a>
+
+**先读懂这一步**　[MapReduce](../../learn/mapreduce.md)
 
 <details>
 <summary>先修回顾与原始资料 · MapReduce</summary>
@@ -87,6 +89,8 @@ Map 产生 `用户 → (1,字节)`。Shuffle 按 key 分区，使相同用户进
 ## 接入 Hadoop
 
 <a id="learn-d0704"></a>
+
+**先读懂这一步**　[Apache Hadoop](../../learn/hadoop.md)
 
 <details>
 <summary>先修回顾与原始资料 · Apache Hadoop</summary>
@@ -239,4 +243,4 @@ echo "OK: output matches expected.tsv"
 
 ---
 
-[← 上一章](../01-models/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-02)　·　[下一章 →](../03-hbase/README.md)
+[← 上一章](../01-models/README.md)　·　[从零学](../../learn/README.md)　·　[专题首页](../../README.md)　·　[按词找练习](../index.md)　·　[本章自测](../quiz.md#quiz-02)　·　[下一章 →](../03-hbase/README.md)
