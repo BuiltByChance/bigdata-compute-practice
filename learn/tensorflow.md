@@ -2,7 +2,7 @@
 
 [专题首页](../README.md)　·　[从头学](README.md)　·　[配套实作](../practice/05-tensorflow/README.md)　·　[独立练习](../practice/05-tensorflow/README.md#try-d0804)
 
-**第一次读代码**　[基础课](basics/README.md)　·　[类、对象、虚拟环境和依赖安装](basics/python-env.md)　·　[Python 按行读日志、拆列和求和](basics/py-table.md)　·　[单位、百分比、速率与分位数](basics/numbers.md)　·　[Python 函数、导入、多个返回值和异常](basics/python-call.md)
+**第一次读代码**　[基础课](basics/README.md)　·　[术语和符号](basics/symbols.md)　·　[类、对象、虚拟环境和依赖安装](basics/python-env.md)　·　[Python 按行读日志、拆列和求和](basics/py-table.md)　·　[单位、百分比、速率与分位数](basics/numbers.md)　·　[Python 函数、导入、多个返回值和异常](basics/python-call.md)
 
 **需要时回看**　[张量](tensor.md)
 

@@ -1,6 +1,8 @@
 # Python 读一行日志，把文字拆成三列，再把两列数字相加
 
-[← 上一篇](python-env.md)　·　[基础目录](README.md)　·　[下一篇 →](numbers.md)
+[← 上一篇](python-env.md)　·　[基础目录](README.md)　·　[查术语与代码符号](symbols.md)　·　[下一篇 →](numbers.md)
+
+[先猜结果，再一步步核对](../walk.md#walk-log)
 
 打开日志文件可能看见一串名字和数字。先把一行看成一段文字，再决定按什么规则切成列。下面所有代码依次附加到 `lines.py`，在所在目录用 `python lines.py` 运行。只用 Python 3 自带功能。
 
@@ -68,4 +70,4 @@ split 仍会给出列表，但只有两项。解包到三个名字时会得到 V
 
 ---
 
-[← 上一篇](python-env.md)　·　[基础目录](README.md)　·　[下一篇 →](numbers.md)
+[先猜结果，再一步步核对](../walk.md#walk-log)　·　[← 上一篇](python-env.md)　·　[基础目录](README.md)　·　[查术语与代码符号](symbols.md)　·　[下一篇 →](numbers.md)

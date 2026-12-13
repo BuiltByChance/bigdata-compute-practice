@@ -1,8 +1,16 @@
 # 分布式存储与批量计算 · 从头学
 
-[专题首页](../README.md)　·　[从保存文件开始](basics/README.md)　·　[按词找练习](../practice/index.md)　·　[闭卷自测](../practice/quiz.md)
+[专题首页](../README.md)　·　[从保存文件开始](basics/README.md)　·　[查语法](basics/symbols.md)　·　[逐步看](walk.md)　·　[按词找练习](../practice/index.md)　·　[闭卷自测](../practice/quiz.md)
 
 从几行访问记录手算每个页面的访问次数。随后把同一批计算分给多处完成，再把结果整理成数值输入。
+
+## 先完成一件小事　用七行访问记录算访问次数
+
+[Python 变量、缩进、列表、字典和循环](basics/python.md) → [Python 按行读日志、拆列和求和](basics/py-table.md) → [MapReduce](mapreduce.md)
+
+把相同的键放到一起再相加。手算一遍，然后让程序给出相同答案。
+
+## 逐篇学习
 
 第一次读代码，先按 [基础课目录](basics/README.md) 选择要补的写法。每篇开头给出本篇会用到的基础。遇到长程序先跟一组明确输入，看执行到哪一行时结果发生变化。
 
@@ -20,4 +28,4 @@
 
 ---
 
-[专题首页](../README.md)　·　[从保存文件开始](basics/README.md)　·　[按词找练习](../practice/index.md)　·　[闭卷自测](../practice/quiz.md)
+[专题首页](../README.md)　·　[从保存文件开始](basics/README.md)　·　[查语法](basics/symbols.md)　·　[逐步看](walk.md)　·　[按词找练习](../practice/index.md)　·　[闭卷自测](../practice/quiz.md)

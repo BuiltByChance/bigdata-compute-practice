@@ -2,7 +2,7 @@
 
 [专题首页](../README.md)　·　[从头学](README.md)　·　[配套实作](../practice/01-models/README.md)　·　[独立练习](../practice/01-models/README.md#try-d0701)
 
-**第一次读代码**　[基础课](basics/README.md)　·　[Python 变量、缩进、列表、字典和循环](basics/python.md)　·　[Python 函数、导入、多个返回值和异常](basics/python-call.md)　·　[Python 按行读日志、拆列和求和](basics/py-table.md)　·　[单位、百分比、速率与分位数](basics/numbers.md)
+**第一次读代码**　[基础课](basics/README.md)　·　[术语和符号](basics/symbols.md)　·　[Python 变量、缩进、列表、字典和循环](basics/python.md)　·　[Python 函数、导入、多个返回值和异常](basics/python-call.md)　·　[Python 按行读日志、拆列和求和](basics/py-table.md)　·　[单位、百分比、速率与分位数](basics/numbers.md)
 
 分析网站一天的访问日志。文件很大，一台机器的硬盘装不下，大量任务还想同时读不同片段。程序希望继续说「从文件第几个位置开始读多少」，而不用自己记住每一段在哪台机器。Google 的原始 GFS 论文描述了针对这类大文件、顺序访问和追加工作负载设计的一套分布式文件系统。
 

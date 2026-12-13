@@ -2,7 +2,9 @@
 
 从几行访问记录手算每个页面的访问次数。随后把同一批计算分给多处完成，再把结果整理成数值输入。
 
-**第一次学**　[从保存文件、运行命令开始](learn/basics/README.md)　·　[第 1 篇　Google 文件系统 GFS，读 7 个字节为什么可能访问两个块](learn/gfs.md)　·　[全部 9 篇讲解](learn/README.md)
+**第一次学**　[从保存文件、运行命令开始](learn/basics/README.md)　·　[看懂术语和符号](learn/basics/symbols.md)　·　[逐步看](learn/walk.md)　·　[第 1 篇　Google 文件系统 GFS，读 7 个字节为什么可能访问两个块](learn/gfs.md)　·　[全部 9 篇讲解](learn/README.md)
+
+**短路线**　[用七行访问记录算访问次数](learn/README.md)　把相同的键放到一起再相加。手算一遍，然后让程序给出相同答案。
 
 把七行日志变成可以验算的用户特征。GFS 与 Bigtable 通过论文、小模型和边界问题理解。MapReduce 与 Spark 用同一份输入分别实现。HBase 验证历史版本，TensorFlow 用聚合结果学回两个已知参数。
 
