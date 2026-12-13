@@ -4,9 +4,9 @@
 
 先用 Python 运行第 01 章和第 02 章的管道，不需要集群。准备好隔离 Linux 环境再完成单节点 HDFS、HBase、Spark 与 TensorFlow。02、03 用 JDK 17，04 用 JDK 21，Python 示例在 3.12 下验证。每章有独立输入，可以分开完成。完整路线建议按 01 → 02 → 04 → 05，再用 03 保存和查询修正后的特征。
 
-[下载源码与笔记 ZIP](https://github.com/BuiltByChance/bigdata-compute-practice/archive/refs/heads/main.zip)　·　[按词查找](practice/index.md)　·　[闭卷自测](practice/quiz.md)　·　[离线阅读](https://github.com/BuiltByChance/bigdata-compute-practice/raw/refs/heads/main/workshop.html)　·　[18 个专题总目录](https://github.com/BuiltByChance/web-protocols-review/blob/main/WORKSHOPS.md)
+[下载源码与笔记 ZIP](https://github.com/BuiltByChance/bigdata-compute-practice/archive/refs/heads/main.zip)　·　[首次运行指南](https://github.com/BuiltByChance/web-protocols-review/blob/main/GETTING_STARTED.md)　·　[按词查找](practice/index.md)　·　[闭卷自测](practice/quiz.md)　·　[离线阅读](https://github.com/BuiltByChance/bigdata-compute-practice/raw/refs/heads/main/workshop.html)　·　[18 个专题总目录](https://github.com/BuiltByChance/web-protocols-review/blob/main/WORKSHOPS.md)
 
-**5 章 · 9 个条目 · 9 道分项练习与对应解法 · 1 项综合验收**
+**5 章 · 9 个条目 · 9 道分项练习与对应解法 · 1 道改错挑战 · 1 项综合验收**
 
 ## 第一次动手
 
@@ -15,6 +15,12 @@
 `python models.py`
 
 **通过条件**　预测跨块位置和两次截点读数，再核对计算结果。
+
+## 改错挑战
+
+**[同一份日志，为什么换个分区数均值就变了](practice/challenge/README.md)**　用可合并的中间结果统计每个用户的成功响应平均字节数，验证重分区不会改答案。
+
+在 `practice/challenge` 中先运行检查，观察失败再改代码。初始版本故意保留问题。Python 3.13。已验证初始实现触发失败，参考实现通过同一套 5 项检查。
 
 ## 从访问日志得到聚合特征，再交给张量计算
 
